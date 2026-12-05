@@ -1346,27 +1346,34 @@ async function saveMatchField(matchId, field, value) {
   if (error) { alert('Erreur : ' + error.message); await loadAll(tournoi.id, true); return; }
 
   // Propagation automatique du vainqueur vers le tour suivant (phase finale)
-  if (match && field.startsWith('set') && matchDecided(updated) && match.match_suivant_id && match.slot_suivant) {
-    const winnerId = matchWinnerId(updated);
-    const slotField = match.slot_suivant === 'e1' ? 'equipe1_id' : 'equipe2_id';
-    await sbClient.from('matchs').update({ [slotField]: winnerId }).eq('id', match.match_suivant_id);
-
-    // Si le match suivant a désormais ses deux équipes connues, il devient
-    // éligible à une rotation : on lui en attribue une (sans toucher aux autres).
-    const { data: matchSuivant } = await sbClient.from('matchs').select('*').eq('id', match.match_suivant_id).single();
-    if (matchSuivant && matchSuivant.equipe1_id && matchSuivant.equipe2_id && matchSuivant.rotation == null) {
-      const { data: matchsFinaleConnus } = await sbClient
-        .from('matchs')
-        .select('*')
-        .in('phase', ['principale', 'consolante'])
-        .not('equipe1_id', 'is', null)
-        .not('equipe2_id', 'is', null)
-        .eq('tournoi_competition_id', matchSuivant.tournoi_competition_id);
-      await persisterRotations(matchsFinaleConnus || [], m => `${m.tournoi_competition_id}|${m.phase}`, poidsParTailleBracket, m => m.tournoi_competition_id);
-    }
-  }
+  if (match && field.startsWith('set') && matchDecided(updated)) await propagerVainqueur(match, updated);
 
   demanderRechargementDifferePlanning();
+}
+
+/** Place le vainqueur d'un match terminé dans le match suivant du tableau
+ *  (phase finale) et, si ce dernier a désormais ses deux équipes, lui
+ *  attribue une rotation. Sans effet pour un match sans suite (poule,
+ *  finale). Utilisée par la saisie du planning et par la simulation du mode test. */
+async function propagerVainqueur(match, updated) {
+  if (!match || !match.match_suivant_id || !match.slot_suivant) return;
+  const winnerId = matchWinnerId(updated);
+  const slotField = match.slot_suivant === 'e1' ? 'equipe1_id' : 'equipe2_id';
+  await sbClient.from('matchs').update({ [slotField]: winnerId }).eq('id', match.match_suivant_id);
+
+  // Si le match suivant a désormais ses deux équipes connues, il devient
+  // éligible à une rotation : on lui en attribue une (sans toucher aux autres).
+  const { data: matchSuivant } = await sbClient.from('matchs').select('*').eq('id', match.match_suivant_id).single();
+  if (matchSuivant && matchSuivant.equipe1_id && matchSuivant.equipe2_id && matchSuivant.rotation == null) {
+    const { data: matchsFinaleConnus } = await sbClient
+      .from('matchs')
+      .select('*')
+      .in('phase', ['principale', 'consolante'])
+      .not('equipe1_id', 'is', null)
+      .not('equipe2_id', 'is', null)
+      .eq('tournoi_competition_id', matchSuivant.tournoi_competition_id);
+    await persisterRotations(matchsFinaleConnus || [], m => `${m.tournoi_competition_id}|${m.phase}`, poidsParTailleBracket, m => m.tournoi_competition_id);
+  }
 }
 
 let planningReloadTimer = null;

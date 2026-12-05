@@ -1329,3 +1329,13 @@ Aucun script SQL à exécuter. Inspiré d'une comparaison avec l'application Bad
 **`saisie-scores.html` / `js/saisie-scores.js`** : boutons − / + sous chaque case de score (`ajouterBoutonsPas`, `changerPoints` ; « − » sur 0 ou case vide la vide, pour le set 3 facultatif), cases plus hautes (56 px).
 
 Non repris volontairement (hors périmètre de cette évolution) : forfait, sets gagnants paramétrables, suivi de plusieurs équipes. Version des fichiers : `?v=20261012g`.
+
+## Mode test des tournois (équipes fictives et scores simulés)
+
+Aucun script SQL à exécuter : aucune table ni colonne ajoutée. Inspiré du « mode test » de Badzooka.
+
+Un tournoi est « de test » quand son nom commence par « [TEST] » ou « Tournoi Test » (`estTournoiTest`, `js/auth.js`) ; les outils ne sont proposés que pour ces tournois (garde-fou : un vrai tournoi n'est jamais concerné, même par erreur).
+- **`tournois.html` / `js/tournois.js`** : case « 🧪 Tournoi de test » à la création (préfixe « [TEST] » ajouté) ; boutons « 🧪 Équipes fictives » (`genererEquipesFictives` : complète chaque compétition jusqu'à sa capacité, répartition équilibrée en poules, une tête de poule par poule, équipes validées, présentes et cotisation payée ; noms adaptés au type de compétition ; équipes existantes conservées, capacité jamais dépassée) et « 🧹 Vider » (`viderTournoiTest` : supprime matchs puis équipes).
+- **`planning.html` / `js/planning-test.js`** (nouveau) : section « 🧪 Mode test » avec « Simuler le prochain tour » et « Simuler tous les matchs » (scores aléatoires 2 sets gagnants à 21, terrain et heures renseignés, garde `heure_fin is null`, rechargement entre les passes pour que la phase finale se génère et se simule à son tour).
+- **`js/planning.js`** : la propagation du vainqueur vers le tour suivant est extraite de `saveMatchField` dans `propagerVainqueur` (comportement inchangé), réutilisée par la simulation.
+- `documentation.html` 6.2bis. Version des fichiers : `?v=20261012h`.

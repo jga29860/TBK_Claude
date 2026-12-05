@@ -190,6 +190,7 @@ async function loadTournois() {
         <td data-label="Créé le">${new Date(t.created_at).toLocaleDateString('fr-FR')}</td>
         <td data-label="Actions">
           ${enCours ? '<button type="button" class="btn btn-ghost btn-small edit-tournoi-btn">Modifier</button>' : ''}
+          ${enCours && estTournoiTest(t.nom) ? '<button type="button" class="btn btn-ghost btn-small equipes-fictives-btn" title="Remplit chaque compétition avec des équipes fictives, présentes et à jour de cotisation">🧪 Équipes fictives</button><button type="button" class="btn btn-ghost btn-small vider-test-btn" title="Supprime les équipes et les matchs de ce tournoi de test">🧹 Vider</button>' : ''}
           ${enCours ? '<button type="button" class="btn btn-ghost btn-small close-tournoi-btn">Clore</button>' : ''}
           ${!enCours && !aUnAutreEnCours ? '<button type="button" class="btn btn-ghost btn-small reactivate-tournoi-btn">Réactiver</button>' : ''}
           ${!enCours ? `<a href="poules.html?tournoi=${t.id}" class="btn btn-ghost btn-small">Consulter les poules</a>` : ''}
@@ -202,6 +203,20 @@ async function loadTournois() {
   tbody.querySelectorAll('.cell-nom').forEach(cell => {
     cell.addEventListener('click', () => {
       cell.closest('tr').classList.toggle('row-expanded');
+    });
+  });
+
+  tbody.querySelectorAll('.equipes-fictives-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const id = e.target.closest('tr').getAttribute('data-tournoi-id');
+      await genererEquipesFictives(id, btn);
+    });
+  });
+
+  tbody.querySelectorAll('.vider-test-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const id = e.target.closest('tr').getAttribute('data-tournoi-id');
+      await viderTournoiTest(id, btn);
     });
   });
 
@@ -239,6 +254,127 @@ async function loadTournois() {
       await loadTournois();
     });
   });
+}
+
+// ============================================================
+// Mode test : équipes fictives et remise à zéro (tournois de test uniquement)
+// ============================================================
+
+function afficherMessageTournois(texte) {
+  const el = document.getElementById('tournoisHint');
+  if (el) el.textContent = texte || '';
+}
+
+/** Noms fictifs d'une équipe selon le type de compétition (Dame, Mixte, Homme, simple / double). */
+function nomsEquipeFictive(typeNom, format, n) {
+  const t = String(typeNom || '').toLowerCase();
+  const club = `Club Test ${((n - 1) % 6) + 1}`;
+  const dame = t.includes('dame');
+  const mixte = t.includes('mixte');
+  if (format === 'double') {
+    if (mixte) return { j1: `Homme ${n}`, j2: `Dame ${n}`, club };
+    const base = dame ? 'Joueuse' : 'Joueur';
+    return { j1: `${base} ${n * 2 - 1}A`, j2: `${base} ${n * 2}B`, club };
+  }
+  return { j1: `${dame ? 'Joueuse' : 'Joueur'} ${n}`, j2: null, club };
+}
+
+/**
+ * Complète chaque compétition d'un tournoi de test avec des équipes
+ * fictives jusqu'à sa capacité (poules × taille de poule) : réparties
+ * équitablement en poules, une tête de poule par poule, toutes validées,
+ * présentes (émargement) et à jour de cotisation. Les équipes déjà
+ * inscrites sont conservées ; la capacité n'est jamais dépassée.
+ */
+async function genererEquipesFictives(tournoiId, bouton) {
+  const t = tournoisCache.find(x => x.id === tournoiId);
+  if (!t || !estTournoiTest(t.nom)) { afficherMessageTournois("Outil réservé aux tournois de test (nom commençant par « [TEST] »)."); return; }
+  if (bouton) bouton.disabled = true;
+  afficherMessageTournois('Génération des équipes fictives…');
+  try {
+    const { data: comps, error: errComps } = await sbClient
+      .from('tournoi_competitions')
+      .select('id, nb_poules, taille_poule, types_competition(nom, format)')
+      .eq('tournoi_id', tournoiId);
+    if (errComps) throw errComps;
+    const ids = (comps || []).map(c => c.id);
+    if (!ids.length) { afficherMessageTournois('Ce tournoi n\'a aucune compétition.'); return; }
+
+    const { data: existantes, error: errEq } = await sbClient
+      .from('equipes')
+      .select('id, tournoi_competition_id, poule, tete_de_poule')
+      .in('tournoi_competition_id', ids);
+    if (errEq) throw errEq;
+
+    const resume = [];
+    for (const c of comps) {
+      const type = c.types_competition || {};
+      const deja = (existantes || []).filter(e => e.tournoi_competition_id === c.id);
+      const capacite = c.nb_poules * c.taille_poule;
+      const aAjouter = capacite - deja.length;
+      if (aAjouter <= 0) { resume.push(`${type.nom || '?'} : déjà complète`); continue; }
+
+      const parPoule = {}, avecTete = {};
+      for (let p = 1; p <= c.nb_poules; p++) { parPoule[p] = 0; avecTete[p] = false; }
+      deja.forEach(e => { if (e.poule && parPoule[e.poule] !== undefined) { parPoule[e.poule]++; if (e.tete_de_poule) avecTete[e.poule] = true; } });
+
+      const double = type.format === 'double';
+      const lignes = [];
+      for (let k = 1; k <= aAjouter; k++) {
+        // Poule la moins remplie (la plus petite en cas d'égalité) ; aucune si toutes sont pleines
+        let choisie = null;
+        for (let p = 1; p <= c.nb_poules; p++) {
+          if (parPoule[p] < c.taille_poule && (choisie === null || parPoule[p] < parPoule[choisie])) choisie = p;
+        }
+        if (choisie !== null) parPoule[choisie]++;
+        const tete = choisie !== null && !avecTete[choisie];
+        if (tete) avecTete[choisie] = true;
+        const n = deja.length + k;
+        const noms = nomsEquipeFictive(type.nom, type.format, n);
+        const ligne = {
+          tournoi_competition_id: c.id,
+          joueur1_nom: noms.j1, joueur1_club: noms.club,
+          joueur2_nom: noms.j2, joueur2_club: noms.j2 ? noms.club : null,
+          poule: choisie, tete_de_poule: tete, statut: 'validee',
+          joueur1_present: true, joueur1_absent: false, joueur1_cotisation_payee: true,
+        };
+        if (double) Object.assign(ligne, { joueur2_present: true, joueur2_absent: false, joueur2_cotisation_payee: true });
+        lignes.push(ligne);
+      }
+      const { error: errIns } = await sbClient.from('equipes').insert(lignes);
+      if (errIns) throw errIns;
+      resume.push(`${type.nom || '?'} : ${lignes.length} équipe(s) ajoutée(s)`);
+    }
+    afficherMessageTournois(`Équipes fictives générées — ${resume.join(' · ')}. Générez ensuite les matchs depuis le Planning.`);
+  } catch (err) {
+    afficherMessageTournois('Erreur : ' + (err.message || err));
+  } finally {
+    if (bouton) bouton.disabled = false;
+  }
+}
+
+/** Supprime les matchs puis les équipes d'un tournoi de test (le tournoi et ses compétitions restent). */
+async function viderTournoiTest(tournoiId, bouton) {
+  const t = tournoisCache.find(x => x.id === tournoiId);
+  if (!t || !estTournoiTest(t.nom)) { afficherMessageTournois("Outil réservé aux tournois de test (nom commençant par « [TEST] »)."); return; }
+  if (!confirm(`Supprimer toutes les équipes et tous les matchs du tournoi de test « ${t.nom} » ? Le tournoi et ses compétitions sont conservés.`)) return;
+  if (bouton) bouton.disabled = true;
+  try {
+    const { data: comps, error: errComps } = await sbClient.from('tournoi_competitions').select('id').eq('tournoi_id', tournoiId);
+    if (errComps) throw errComps;
+    const ids = (comps || []).map(c => c.id);
+    if (ids.length) {
+      const { error: errM } = await sbClient.from('matchs').delete().in('tournoi_competition_id', ids);
+      if (errM) throw errM;
+      const { error: errE } = await sbClient.from('equipes').delete().in('tournoi_competition_id', ids);
+      if (errE) throw errE;
+    }
+    afficherMessageTournois('Tournoi de test vidé : plus aucune équipe ni aucun match.');
+  } catch (err) {
+    afficherMessageTournois('Erreur : ' + (err.message || err));
+  } finally {
+    if (bouton) bouton.disabled = false;
+  }
 }
 
 function editTournoi(id) {
@@ -326,8 +462,11 @@ function bindForms() {
       }
 
       hint.textContent = 'Enregistrement…';
+      let nomTournoi = fd.get('nom').trim();
+      // Case « Tournoi de test » (création uniquement) : préfixe « [TEST] »
+      if (!editingTournoiId && fd.get('tournoi_test') && !estTournoiTest(nomTournoi)) nomTournoi = `[TEST] ${nomTournoi}`;
       const payload = {
-        nom: fd.get('nom').trim(),
+        nom: nomTournoi,
         cotisation: Number(fd.get('cotisation')) || 0,
         nb_terrains: Number(fd.get('nb_terrains')) || 1,
         date_tournoi: fd.get('date_tournoi') || null,
