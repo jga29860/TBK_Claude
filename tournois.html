@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournois — TBK</title>
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
-<script src="js/theme-init.js?v=20261012g"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012g">
+<script src="js/theme-init.js?v=20261012h"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012h">
 </head>
 <body>
 
@@ -83,6 +83,11 @@
           </label>
         </div>
 
+        <label class="form-check">
+          <input type="checkbox" name="tournoi_test">
+          🧪 Tournoi de test (nom préfixé « [TEST] ») : permet ensuite de générer des équipes fictives et de simuler les scores
+        </label>
+
         <h3 class="admin-subheading">Compétitions incluses</h3>
         <p class="section-lead">Cochez les compétitions à inclure, puis précisez le nombre de poules et le nombre d'équipes/participants par poule.</p>
         <div id="competitionsChecklist" class="competitions-checklist">
@@ -100,6 +105,7 @@
     <!-- ===== Liste des tournois ===== -->
     <section class="admin-section">
       <h2>Tournois existants</h2>
+      <p class="form-hint" id="tournoisHint" role="status"></p>
       <div class="table-wrap">
         <table class="schedule" id="tournoisTable">
           <thead>
@@ -121,13 +127,13 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012g"></script>
-<script src="js/tableaux-mobile.js?v=20261012g"></script>
-<script src="js/sections-repliables.js?v=20261012g"></script>
-<script src="js/supabase-config.js?v=20261012g"></script>
-<script src="js/auth.js?v=20261012g"></script>
-<script src="js/theme.js?v=20261012g"></script>
-<script src="js/main.js?v=20261012g"></script>
-<script src="js/tournois.js?v=20261012g"></script>
+<script src="js/menu-mobile.js?v=20261012h"></script>
+<script src="js/tableaux-mobile.js?v=20261012h"></script>
+<script src="js/sections-repliables.js?v=20261012h"></script>
+<script src="js/supabase-config.js?v=20261012h"></script>
+<script src="js/auth.js?v=20261012h"></script>
+<script src="js/theme.js?v=20261012h"></script>
+<script src="js/main.js?v=20261012h"></script>
+<script src="js/tournois.js?v=20261012h"></script>
 </body>
 </html>

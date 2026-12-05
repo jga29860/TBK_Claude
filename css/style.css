@@ -2207,3 +2207,7 @@ html.td-sombre .td-puce.actif{ color:#fff; }
 .ss-pas:active{ background: var(--c-fond-valide); }
 .ss-pas:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
 .ss-score-table .ss-input{ height:56px; }
+
+/* Mode test des tournois (tournois.html) */
+.form-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; font-weight:600; cursor:pointer; }
+.form-check input[type="checkbox"]{ width:20px; height:20px; margin-top:2px; flex-shrink:0; }

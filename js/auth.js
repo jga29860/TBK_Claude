@@ -606,4 +606,13 @@ function escapeHtml(str) {
   return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+/** Un tournoi est « de test » si son nom commence par « [TEST] » ou par
+ *  « Tournoi Test » (nom du script supabase/test_tournoi_dh_dmixte.sql).
+ *  Les outils du mode test (équipes fictives, scores simulés) ne sont
+ *  proposés que pour ces tournois : renommer un tournoi sans ce préfixe
+ *  les retire, ce qui protège les vrais tournois. */
+function estTournoiTest(nom) {
+  return /^\s*(\[test\]|tournoi test)/i.test(nom === null || nom === undefined ? '' : String(nom));
+}
+
 document.addEventListener('DOMContentLoaded', renderAuthState);

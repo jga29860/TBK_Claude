@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012g"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012g">
+<script src="js/theme-init.js?v=20261012h"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012h">
 </head>
 <body>
 
@@ -345,6 +345,17 @@
       <h3 class="admin-subheading">6.2 Page Tournois (tournois.html)</h3>
       <p><strong>Types de compétition</strong> : catalogue réutilisable (Simple Homme, Double Dame…), géré par "Tournois - Administration". Chaque type a un format (simple ou double) déterminant le nombre de joueurs demandé à l'inscription.</p>
       <p><strong>Création d'un tournoi</strong> : nom, cotisation, nombre de terrains, date du tournoi (facultative, à côté du nombre de terrains — affichée sur la page d'accueil et utilisée pour le compte à rebours), et une ou plusieurs compétitions avec leur nombre de poules et de participants par poule. La suppression est réservée à "Tournois - Administration".</p>
+
+      <h3 class="admin-subheading">6.2bis Mode test (essayer le site avec un tournoi fictif)</h3>
+      <p>Pour essayer le site, former des bénévoles ou montrer le fonctionnement sans toucher à un vrai tournoi, un <strong>tournoi de test</strong> se crée et se déroule en quelques clics. Il n'y a rien à installer ni aucun script SQL à exécuter. Un tournoi est « de test » lorsque son nom commence par <strong>« [TEST] »</strong> (ou par « Tournoi Test », nom du script <code>supabase/test_tournoi_dh_dmixte.sql</code>) ; les outils ci-dessous n'apparaissent jamais sur un autre tournoi, ce qui protège les vrais tournois (renommer un tournoi sans ce préfixe retire les outils).</p>
+      <ol>
+        <li><strong>Créer le tournoi</strong> : sur la page Tournois, cocher « 🧪 Tournoi de test » dans le formulaire (le préfixe « [TEST] » est ajouté au nom), choisir les compétitions, le nombre de poules et la taille des poules. Un seul tournoi peut être « en cours » à la fois : clore le tournoi réel éventuel d'abord.</li>
+        <li><strong>Équipes fictives</strong> : dans la liste des tournois, le bouton « 🧪 Équipes fictives » complète chaque compétition jusqu'à sa capacité (poules × taille de poule) : équipes réparties équitablement en poules, une tête de poule par poule, toutes validées, <strong>présentes et cotisation payée</strong> (émargement par joueur). Les équipes déjà inscrites sont conservées, la capacité n'est jamais dépassée. Les noms sont adaptés à la compétition (Homme / Dame pour le double mixte, Joueur / Joueuse, un seul joueur en simple).</li>
+        <li><strong>Matchs</strong> : sur la page Planning, « Générer / régénérer tout le planning » crée les matchs de poule comme pour un vrai tournoi.</li>
+        <li><strong>Scores simulés</strong> : toujours sur le Planning, la section « 🧪 Mode test » propose « Simuler le prochain tour » (les matchs de la prochaine rotation) et « Simuler tous les matchs » (tout ce qui est jouable, phases finales comprises, au fur et à mesure qu'elles sont générées). Les scores sont tirés au hasard (2 sets gagnants à 21 points, un 3e set une fois sur trois) ; le vainqueur avance dans le tableau comme en vrai. On peut aussi saisir soi-même quelques scores avant de simuler le reste.</li>
+        <li><strong>Remise à zéro</strong> : « 🧹 Vider » supprime les équipes et les matchs du tournoi de test (le tournoi et ses compétitions restent) pour recommencer ; « Supprimer » (profil Administration) efface tout le tournoi.</li>
+      </ol>
+      <p>Les pages publiques (Tournoi en direct, Poules, Phase finale) affichent le tournoi de test comme un vrai tournoi : pratique pour montrer le résultat aux joueurs avant le jour J. Pensez à le supprimer ensuite.</p>
 
       <h3 class="admin-subheading">6.3 Inscriptions au tournoi (tournoi-inscriptions.html)</h3>
       <p>Accessible via le droit "Tournois - Administration"/"Tournois - Gestion", ou via le droit dédié "Tournois - Inscriptions" (permet de déléguer uniquement la gestion des équipes et des poules, sans donner accès aux autres pages tournoi comme la planification ou l'émargement).</p>
@@ -854,12 +865,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012g"></script>
-<script src="js/tableaux-mobile.js?v=20261012g"></script>
-<script src="js/supabase-config.js?v=20261012g"></script>
-<script src="js/auth.js?v=20261012g"></script>
-<script src="js/theme.js?v=20261012g"></script>
-<script src="js/main.js?v=20261012g"></script>
-<script src="js/documentation.js?v=20261012g"></script>
+<script src="js/menu-mobile.js?v=20261012h"></script>
+<script src="js/tableaux-mobile.js?v=20261012h"></script>
+<script src="js/supabase-config.js?v=20261012h"></script>
+<script src="js/auth.js?v=20261012h"></script>
+<script src="js/theme.js?v=20261012h"></script>
+<script src="js/main.js?v=20261012h"></script>
+<script src="js/documentation.js?v=20261012h"></script>
 </body>
 </html>

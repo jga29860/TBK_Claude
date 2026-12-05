@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Planning tournoi — TBK</title>
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
-<script src="js/theme-init.js?v=20261012g"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012g">
+<script src="js/theme-init.js?v=20261012h"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012h">
 </head>
 <body>
 
@@ -107,6 +107,17 @@
         <p class="form-hint" id="planningHint"></p>
       </section>
 
+      <!-- ===== Mode test (tournois de test uniquement, voir js/planning-test.js) ===== -->
+      <section class="admin-section" id="modeTestSection" hidden>
+        <h2>🧪 Mode test</h2>
+        <p class="section-lead">Ce tournoi est un tournoi de test : simulez son déroulement pour essayer le site. Les scores sont tirés au hasard (le vainqueur avance dans les phases finales comme en vrai).</p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost btn-small" id="testSimulerTourBtn" title="Termine les matchs de la prochaine rotation avec des scores aléatoires">Simuler le prochain tour</button>
+          <button type="button" class="btn btn-primary btn-small" id="testSimulerToutBtn" title="Termine tous les matchs jouables, phases finales comprises, avec des scores aléatoires">Simuler tous les matchs</button>
+        </div>
+        <p class="form-hint" id="testHint" role="status"></p>
+      </section>
+
       <!-- ===== Matchs par rotation (phase de poules) ===== -->
       <section class="admin-section">
         <div class="rotation-header">
@@ -135,13 +146,14 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012g"></script>
-<script src="js/tableaux-mobile.js?v=20261012g"></script>
-<script src="js/supabase-config.js?v=20261012g"></script>
-<script src="js/auth.js?v=20261012g"></script>
-<script src="js/theme.js?v=20261012g"></script>
-<script src="js/main.js?v=20261012g"></script>
-<script src="js/planning.js?v=20261012g"></script>
-<script src="js/planning-mobile.js?v=20261012g"></script>
+<script src="js/menu-mobile.js?v=20261012h"></script>
+<script src="js/tableaux-mobile.js?v=20261012h"></script>
+<script src="js/supabase-config.js?v=20261012h"></script>
+<script src="js/auth.js?v=20261012h"></script>
+<script src="js/theme.js?v=20261012h"></script>
+<script src="js/main.js?v=20261012h"></script>
+<script src="js/planning.js?v=20261012h"></script>
+<script src="js/planning-mobile.js?v=20261012h"></script>
+<script src="js/planning-test.js?v=20261012h"></script>
 </body>
 </html>
