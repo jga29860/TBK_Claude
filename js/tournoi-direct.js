@@ -22,6 +22,7 @@ const td = {
   equipes: [],
   matchs: [],
   vue: 'mes',
+  filtreMes: 'tous', // tous | a_venir | en_cours | termine (liste « Tous mes matchs »)
   compPoules: '',
   compTableau: '',
   phaseTableau: 'principale',
@@ -126,7 +127,11 @@ function tdEquipesVisibles() {
 async function tdInit() {
   tdBindUi();
   const tournoi = await getTournoiCible();
-  if (!tournoi) { document.getElementById('tdAucun').hidden = false; return; }
+  if (!tournoi) {
+    document.getElementById('tdChargement').hidden = true;
+    document.getElementById('tdAucun').hidden = false;
+    return;
+  }
   td.tournoi = tournoi;
   const p = new URLSearchParams(location.search);
   if (p.get('vue')) td.vue = p.get('vue');
@@ -143,6 +148,7 @@ async function tdInit() {
   document.getElementById('tdQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlPage)}`;
 
   await tdCharger();
+  document.getElementById('tdChargement').hidden = true;
   tdAfficherVue(td.vue, false);
   td.minuterie = setInterval(() => {
     // Plus lent en arrière-plan, pour garder l'alerte « c'est à vous »
@@ -354,6 +360,7 @@ function tdRendreMes() {
     }
   }
 
+  const listeMes = mes.filter(m => tdGroupeFiltre(m, td.filtreMes));
   zone.innerHTML = `
     <div class="td-carte td-carte-moi">
       <div class="td-moi-nom">${escapeHtml(tdNomEquipe(moi))}</div>
@@ -362,8 +369,27 @@ function tdRendreMes() {
       ${rang}
     </div>
     <h2 class="td-h2">Tous mes matchs</h2>
-    ${mes.length ? mes.map(m => tdCarteMatch(m, moi)).join('') : '<p class="td-vide">Aucun match pour le moment.</p>'}`;
+    ${tdFiltresMes(mes)}
+    ${listeMes.length ? listeMes.map(m => tdCarteMatch(m, moi)).join('') : `<p class="td-vide">${mes.length ? 'Aucun match dans cette catégorie.' : 'Aucun match pour le moment.'}</p>`}`;
   tdBindFormulaireScore();
+}
+
+/** Un match appartient-il au filtre choisi ? « À venir » regroupe les matchs
+ *  à venir et ceux dont une équipe reste à déterminer. */
+function tdGroupeFiltre(m, filtre) {
+  if (filtre === 'tous') return true;
+  const st = tdStatut(m);
+  if (filtre === 'a_venir') return st === 'a_venir' || st === 'attente';
+  return st === filtre;
+}
+
+/** Filtre segmenté de la liste « Tous mes matchs » (avec les effectifs). */
+function tdFiltresMes(mes) {
+  const choix = [['tous', 'Tous'], ['a_venir', 'À venir'], ['en_cours', 'En cours'], ['termine', 'Terminés']];
+  return `<div class="td-puces td-puces-filtre" role="group" aria-label="Filtrer mes matchs">${choix.map(([id, nom]) => {
+    const n = mes.filter(m => tdGroupeFiltre(m, id)).length;
+    return `<button type="button" class="td-puce ${id === td.filtreMes ? 'actif' : ''}" data-filtre-mes="${id}" aria-pressed="${id === td.filtreMes}">${nom} (${n})</button>`;
+  }).join('')}</div>`;
 }
 
 // ----- Saisie du score par les joueurs -----
@@ -426,6 +452,9 @@ function tdRendreDirect() {
       : `<div class="td-terrain td-terrain-libre"><div class="td-terrain-num">Terrain ${t}</div><div class="td-terrain-equipes">Libre</div></div>`);
   }
   document.getElementById('tdTerrains').innerHTML = terrains.join('') || '<p class="td-vide">Aucun terrain défini.</p>';
+  // Compteur « N libres sur M » (affiché sur téléphone uniquement, voir style.css)
+  const nbLibres = nb - new Set(enCours.map(m => m.terrain).filter(t => t >= 1 && t <= nb)).size;
+  document.getElementById('tdCompteurLibres').textContent = nb ? `· ${nbLibres} libre${nbLibres > 1 ? 's' : ''} sur ${nb}` : '';
 
   // Avancement par compétition
   document.getElementById('tdAvancement').innerHTML = td.competitions.map(c => {
@@ -464,15 +493,22 @@ function tdRendrePoules() {
   if (!comp) { zone.innerHTML = '<p class="td-vide">Les poules ne sont pas encore constituées.</p>'; return; }
   const ouvertes = new Set([...zone.querySelectorAll('details[open]')].map(d => d.dataset.poule));
   const poules = [...new Set(tdEquipesVisibles().filter(e => e.tournoi_competition_id === comp.id && e.poule).map(e => e.poule))].sort((a, b) => a - b);
-  zone.innerHTML = poules.map(p => {
+  const legende = poules.length ? '<p class="td-legende-poules"><span class="td-pastille td-pastille-qualifie"></span> 2 premiers : Principale &nbsp; <span class="td-pastille td-pastille-consolante"></span> autres : Consolante</p>' : '';
+  zone.innerHTML = legende + poules.map(p => {
     const cl = tdClassement(comp.id, p);
     const matchs = td.matchs.filter(m => m.tournoi_competition_id === comp.id && m.poule === p && m.phase === 'poule').sort(tdOrdre);
     const faits = matchs.filter(m => tdStatut(m) === 'termine').length;
+    // Les 2 premiers de chaque poule vont en Principale, les suivants en
+    // Consolante (même règle que planning.js) : repère coloré dès qu'au
+    // moins un match de la poule est terminé (avant, l'ordre est provisoire).
+    const colore = faits > 0 && cl.length > 2;
+    const pct = matchs.length ? Math.round(100 * faits / matchs.length) : 0;
     return `<div class="td-carte td-poule">
       <div class="td-poule-titre"><strong>Poule ${p}</strong><span class="td-aide-inline">${faits}/${matchs.length} matchs joués</span></div>
+      <div class="td-barre td-barre-poule" role="progressbar" aria-label="Avancement de la poule ${p}" aria-valuemin="0" aria-valuemax="${matchs.length}" aria-valuenow="${faits}"><span style="width:${pct}%"></span></div>
       <table class="td-classement">
         <thead><tr><th>#</th><th>Équipe</th><th title="Matchs joués">J</th><th title="Points">Pts</th><th title="Différence de sets">Sets</th></tr></thead>
-        <tbody>${cl.map((r, i) => `<tr class="${r.equipe.id === moi ? 'td-ligne-moi' : ''}">
+        <tbody>${cl.map((r, i) => `<tr class="${[r.equipe.id === moi ? 'td-ligne-moi' : '', colore ? (i < 2 ? 'td-qualifie' : 'td-consolante') : ''].filter(Boolean).join(' ')}">
           <td>${i + 1}</td>
           <td class="td-cl-nom">${escapeHtml(tdNomEquipe(r.equipe.id))}${r.equipe.tete_de_poule ? ' <span title="Tête de poule">★</span>' : ''}</td>
           <td>${r.joues}</td><td><strong>${r.points}</strong></td><td>${r.diffSets > 0 ? '+' : ''}${r.diffSets}</td></tr>`).join('')}</tbody>
@@ -582,6 +618,8 @@ function tdBindUi() {
     tdRendreSelectEquipe();
   });
   document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-filtre-mes]');
+    if (f) { td.filtreMes = f.getAttribute('data-filtre-mes'); tdRendreMes(); return; }
     const p = e.target.closest('[data-comp-poules]');
     if (p) { td.compPoules = p.getAttribute('data-comp-poules'); tdRendrePoules(); return; }
     const t = e.target.closest('[data-comp-tableau]');

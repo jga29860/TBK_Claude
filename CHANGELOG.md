@@ -1314,3 +1314,18 @@ Nouvelle page **`saisie-scores.html`** / `js/saisie-scores.js`, réservée aux p
 - Limite connue : la rotation du match suivant en phase finale est attribuée à la prochaine ouverture du planning (comportement de rattrapage existant), pas immédiatement.
 
 Version des fichiers : `?v=20261012f`.
+
+## Affichage mobile : Tournoi en direct, poules et saisie des scores
+
+Aucun script SQL à exécuter. Inspiré d'une comparaison avec l'application Badzooka (test réel d'un tournoi fictif) ; `js/supabase-config.js` et le workflow keepalive ne sont pas touchés.
+
+**`tournoi-direct.html` / `js/tournoi-direct.js`** :
+- **En direct (téléphone uniquement, ≤ 760 px)** : terrains occupés en premier et en pleine largeur, terrains libres en petites tuiles sur 3 colonnes (la page « En direct » tenait sur près de 4 000 px avec 9 terrains), compteur « N libres sur M » à côté du titre. Affichage PC inchangé.
+- **Écran de chargement** (`#tdChargement`, blocs animés, respecte `prefers-reduced-motion`) à la place de la page vide pendant la première lecture ; masqué dès que les données sont là, ou s'il n'y a pas de tournoi.
+- **Poules** : barre d'avancement par poule ; dès qu'un match de la poule est terminé, repère coloré sur le rang (vert = 2 premiers, Principale ; orange = suivants, Consolante — même règle que `planning.js`) et légende ; couleurs reprises des variables existantes (`--green`, `--c-paiement`). Visible aussi sur PC.
+- **Mes matchs** : filtre Tous / À venir / En cours / Terminés avec effectifs (`tdGroupeFiltre`, `tdFiltresMes`) ; « À venir » inclut les matchs dont une équipe reste à déterminer.
+- **Zones tactiles ≥ 44 px** dans le bandeau (logo, ✉️, Connexion, menu) sur les pages publiques du tournoi, téléphone uniquement.
+
+**`saisie-scores.html` / `js/saisie-scores.js`** : boutons − / + sous chaque case de score (`ajouterBoutonsPas`, `changerPoints` ; « − » sur 0 ou case vide la vide, pour le set 3 facultatif), cases plus hautes (56 px).
+
+Non repris volontairement (hors périmètre de cette évolution) : forfait, sets gagnants paramétrables, suivi de plusieurs équipes. Version des fichiers : `?v=20261012g`.
