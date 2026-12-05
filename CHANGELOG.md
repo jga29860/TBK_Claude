@@ -1339,3 +1339,7 @@ Un tournoi est « de test » quand son nom commence par « [TEST] » ou « Tourn
 - **`planning.html` / `js/planning-test.js`** (nouveau) : section « 🧪 Mode test » avec « Simuler le prochain tour » et « Simuler tous les matchs » (scores aléatoires 2 sets gagnants à 21, terrain et heures renseignés, garde `heure_fin is null`, rechargement entre les passes pour que la phase finale se génère et se simule à son tour).
 - **`js/planning.js`** : la propagation du vainqueur vers le tour suivant est extraite de `saveMatchField` dans `propagerVainqueur` (comportement inchangé), réutilisée par la simulation.
 - `documentation.html` 6.2bis. Version des fichiers : `?v=20261012h`.
+
+## Mode test : vrais prénoms et noms fictifs
+
+Aucun script SQL à exécuter. `js/tournois.js` (`nomsEquipeFictive`, `nomFictif`) : les équipes fictives portent désormais de vrais prénoms et noms inventés (« Lucas Martin », « Gwenola Le Goff »…) à la place des codes génériques (« Joueur 1A », « Homme 3 »), et des clubs fictifs (« Les Volants de l'Iroise »…) à la place de « Club Test n ». Prénoms masculins ou féminins selon la compétition (homme + dame en double mixte, un seul joueur en simple) ; deux partenaires ne partagent pas le même nom de famille ; aucun doublon prénom + nom avant 1 880 personnes par compétition (listes de 40 prénoms de chaque sexe et 47 noms, effectifs premiers entre eux). `documentation.html` 6.2bis mise à jour. Version des fichiers : `?v=20261012i`.

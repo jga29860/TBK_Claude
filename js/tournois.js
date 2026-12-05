@@ -265,18 +265,32 @@ function afficherMessageTournois(texte) {
   if (el) el.textContent = texte || '';
 }
 
-/** Noms fictifs d'une équipe selon le type de compétition (Dame, Mixte, Homme, simple / double). */
+// Prénoms, noms et clubs inventés pour les équipes fictives. Les effectifs des
+// listes (40 prénoms de chaque sexe, 47 noms) sont premiers entre eux : la
+// combinaison prénom + nom ne se répète pas avant 1 880 personnes.
+const PRENOMS_FICTIFS_H = ['Lucas', 'Hugo', 'Louis', 'Nathan', 'Théo', 'Maxime', 'Antoine', 'Thomas', 'Mathis', 'Enzo', 'Clément', 'Romain', 'Julien', 'Alexandre', 'Paul', 'Baptiste', 'Arthur', 'Gabriel', 'Pierre', 'Nicolas', 'Quentin', 'Valentin', 'Adrien', 'Kévin', 'Florian', 'Yann', 'Erwan', 'Loïc', 'Gwenaël', 'Tanguy', 'Mickaël', 'Sébastien', 'Damien', 'Vincent', 'Guillaume', 'Benoît', 'Olivier', 'Étienne', 'Rémi', 'Axel'];
+const PRENOMS_FICTIFS_F = ['Emma', 'Léa', 'Chloé', 'Manon', 'Camille', 'Inès', 'Sarah', 'Julie', 'Laura', 'Marie', 'Pauline', 'Océane', 'Clara', 'Lola', 'Jade', 'Louise', 'Anaïs', 'Margaux', 'Justine', 'Élodie', 'Mathilde', 'Alice', 'Charlotte', 'Noémie', 'Morgane', 'Gwenola', 'Maëlle', 'Solenn', 'Aurélie', 'Amandine', 'Céline', 'Sophie', 'Claire', 'Marine', 'Lucie', 'Nolwenn', 'Typhaine', 'Maïwenn', 'Roxane', 'Ambre'];
+const NOMS_FICTIFS = ['Martin', 'Bernard', 'Dubois', 'Thomas', 'Robert', 'Richard', 'Petit', 'Durand', 'Leroy', 'Moreau', 'Simon', 'Laurent', 'Lefebvre', 'Michel', 'Garcia', 'David', 'Bertrand', 'Roux', 'Vincent', 'Fournier', 'Morel', 'Girard', 'André', 'Mercier', 'Dupont', 'Lambert', 'Bonnet', 'François', 'Martinez', 'Le Gall', 'Le Goff', 'Le Bihan', 'Kerjean', 'Quéméner', 'Le Roux', 'Tanguy', 'Cabon', 'Le Du', 'Prigent', 'Jézéquel', 'Guéguen', 'Le Borgne', 'Kervella', 'Bothorel', 'Moal', 'Corre', 'Péron'];
+const CLUBS_FICTIFS = ["Les Volants de l'Iroise", "Raquettes d'Armor", 'Badminton Club des Abers', 'Plume et Raquette', 'Smash Océane', 'Volant Léonard', 'Les Smasheurs du Ponant', 'Club Raquette Pen Ar Bed'];
+
+/** Joueur fictif « Prénom Nom », sans doublon : `rang` = numéro de la personne (0, 1, 2…) dans sa liste. */
+function nomFictif(feminin, rang, decalageNom) {
+  const prenoms = feminin ? PRENOMS_FICTIFS_F : PRENOMS_FICTIFS_H;
+  return `${prenoms[rang % prenoms.length]} ${NOMS_FICTIFS[(rang + (decalageNom || 0)) % NOMS_FICTIFS.length]}`;
+}
+
+/** Noms fictifs d'une équipe selon le type de compétition (Dame, Mixte, Homme, simple / double).
+ *  Les deux partenaires d'un double ont le même club ; en mixte, la dame porte un autre nom que son partenaire. */
 function nomsEquipeFictive(typeNom, format, n) {
   const t = String(typeNom || '').toLowerCase();
-  const club = `Club Test ${((n - 1) % 6) + 1}`;
+  const club = CLUBS_FICTIFS[(n - 1) % CLUBS_FICTIFS.length];
   const dame = t.includes('dame');
   const mixte = t.includes('mixte');
   if (format === 'double') {
-    if (mixte) return { j1: `Homme ${n}`, j2: `Dame ${n}`, club };
-    const base = dame ? 'Joueuse' : 'Joueur';
-    return { j1: `${base} ${n * 2 - 1}A`, j2: `${base} ${n * 2}B`, club };
+    if (mixte) return { j1: nomFictif(false, n - 1), j2: nomFictif(true, n - 1, 17), club };
+    return { j1: nomFictif(dame, 2 * (n - 1)), j2: nomFictif(dame, 2 * (n - 1) + 1), club };
   }
-  return { j1: `${dame ? 'Joueuse' : 'Joueur'} ${n}`, j2: null, club };
+  return { j1: nomFictif(dame, n - 1), j2: null, club };
 }
 
 /**
