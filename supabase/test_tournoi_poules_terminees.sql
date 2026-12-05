@@ -40,16 +40,28 @@ select t.id, tc.id, 4, 4
 from public.tournois t, public.types_competition tc
 where t.nom = 'Tournoi Test 2' and tc.nom = 'Double Homme';
 
--- 4. Équipes fictives Double Mixte : 32 équipes réparties en 8 poules de 4
+-- 3 bis. Prénoms, noms et clubs inventés (table temporaire, supprimée avant la génération des matchs).
+--        Mêmes listes que le mode test du site (js/tournois.js) : 40 prénoms de chaque sexe
+--        et 47 noms, effectifs premiers entre eux → aucun doublon « prénom + nom ».
+drop table if exists pg_temp.noms_fictifs;
+create temp table noms_fictifs as
+select
+  array['Lucas','Hugo','Louis','Nathan','Théo','Maxime','Antoine','Thomas','Mathis','Enzo','Clément','Romain','Julien','Alexandre','Paul','Baptiste','Arthur','Gabriel','Pierre','Nicolas','Quentin','Valentin','Adrien','Kévin','Florian','Yann','Erwan','Loïc','Gwenaël','Tanguy','Mickaël','Sébastien','Damien','Vincent','Guillaume','Benoît','Olivier','Étienne','Rémi','Axel'] as h,
+  array['Emma','Léa','Chloé','Manon','Camille','Inès','Sarah','Julie','Laura','Marie','Pauline','Océane','Clara','Lola','Jade','Louise','Anaïs','Margaux','Justine','Élodie','Mathilde','Alice','Charlotte','Noémie','Morgane','Gwenola','Maëlle','Solenn','Aurélie','Amandine','Céline','Sophie','Claire','Marine','Lucie','Nolwenn','Typhaine','Maïwenn','Roxane','Ambre'] as f,
+  array['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau','Simon','Laurent','Lefebvre','Michel','Garcia','David','Bertrand','Roux','Vincent','Fournier','Morel','Girard','André','Mercier','Dupont','Lambert','Bonnet','François','Martinez','Le Gall','Le Goff','Le Bihan','Kerjean','Quéméner','Le Roux','Tanguy','Cabon','Le Du','Prigent','Jézéquel','Guéguen','Le Borgne','Kervella','Bothorel','Moal','Corre','Péron'] as fam,
+  array['Les Volants de l''Iroise','Raquettes d''Armor','Badminton Club des Abers','Plume et Raquette','Smash Océane','Volant Léonard','Les Smasheurs du Ponant','Club Raquette Pen Ar Bed'] as clubs;
+
+-- 4. Équipes fictives Double Mixte : 32 équipes (1 homme + 1 dame) réparties en 8 poules de 4
 insert into public.equipes (tournoi_competition_id, joueur1_nom, joueur1_club, joueur2_nom, joueur2_club, poule)
 select
   tcomp.id,
-  'Mixte ' || (n * 2 - 1) || 'A',
-  'Club Test ' || (((n - 1) % 6) + 1),
-  'Mixte ' || (n * 2) || 'B',
-  'Club Test ' || (((n - 1) % 6) + 1),
+  (nm.h)[((n - 1) % 40) + 1] || ' ' || (nm.fam)[((n - 1) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
+  (nm.f)[((n - 1) % 40) + 1] || ' ' || (nm.fam)[((n - 1 + 17) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
   ((n - 1) % 8) + 1
 from generate_series(1, 32) as n
+cross join noms_fictifs nm
 cross join (
   select tc.id
   from public.tournoi_competitions tc
@@ -62,12 +74,13 @@ cross join (
 insert into public.equipes (tournoi_competition_id, joueur1_nom, joueur1_club, joueur2_nom, joueur2_club, poule)
 select
   tcomp.id,
-  'Joueur ' || (n * 2 - 1) || 'A',
-  'Club Test ' || (((n - 1) % 6) + 1),
-  'Joueur ' || (n * 2) || 'B',
-  'Club Test ' || (((n - 1) % 6) + 1),
+  (nm.h)[((2 * (n - 1)) % 40) + 1] || ' ' || (nm.fam)[((2 * (n - 1)) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
+  (nm.h)[((2 * (n - 1) + 1) % 40) + 1] || ' ' || (nm.fam)[((2 * (n - 1) + 1) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
   ((n - 1) % 4) + 1
 from generate_series(1, 16) as n
+cross join noms_fictifs nm
 cross join (
   select tc.id
   from public.tournoi_competitions tc
@@ -75,6 +88,8 @@ cross join (
   join public.types_competition ty on ty.id = tc.type_competition_id
   where t.nom = 'Tournoi Test 2' and ty.nom = 'Double Homme'
 ) as tcomp;
+
+drop table if exists pg_temp.noms_fictifs;
 
 -- 6. Émargement : toutes les équipes présentes (les 2 joueurs) et cotisation payée
 update public.equipes
@@ -88,7 +103,7 @@ where tournoi_competition_id in (
 
 -- 7. Génération des matchs de poule, tous joués et terminés.
 --    Au sein d'une poule, l'équipe la mieux classée (par ordre
---    alphabétique de joueur1_nom) bat systématiquement les équipes
+--    alphabétique du nom du joueur 1, « Prénom Nom ») bat systématiquement les équipes
 --    "en dessous" d'elle 2 sets à 0 (21-15, 21-12) : classement de
 --    poule déterministe et facile à vérifier (position 1 = 1er, etc.).
 with poule_equipes as (
