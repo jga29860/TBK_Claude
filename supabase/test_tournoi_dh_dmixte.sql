@@ -6,6 +6,8 @@
 --   - Toutes les équipes sont PRÉSENTES et ont PAYÉ leur cotisation
 --     (émargement par joueur : présent = vrai, absent = faux, payé = vrai)
 --   - Une tête de poule par poule (1re équipe de chaque poule)
+--   - Joueurs avec de vrais prénoms et noms inventés (« Lucas Martin »…) et
+--     des clubs fictifs, comme le mode test du site (voir js/tournois.js)
 --
 -- Script AUTONOME et ré-exécutable :
 --   * supprime d'abord un éventuel "Tournoi Test" existant (et tout ce
@@ -53,6 +55,17 @@ select t.id, ty.id, 8, 4
 from public.tournois t, public.types_competition ty
 where t.nom = 'Tournoi Test' and ty.nom = 'Double Mixte';
 
+-- 3 bis. Prénoms, noms et clubs inventés (table temporaire, supprimée avant les contrôles).
+--        Mêmes listes que le mode test du site (js/tournois.js) : 40 prénoms de chaque sexe
+--        et 47 noms, effectifs premiers entre eux → aucun doublon « prénom + nom ».
+drop table if exists pg_temp.noms_fictifs;
+create temp table noms_fictifs as
+select
+  array['Lucas','Hugo','Louis','Nathan','Théo','Maxime','Antoine','Thomas','Mathis','Enzo','Clément','Romain','Julien','Alexandre','Paul','Baptiste','Arthur','Gabriel','Pierre','Nicolas','Quentin','Valentin','Adrien','Kévin','Florian','Yann','Erwan','Loïc','Gwenaël','Tanguy','Mickaël','Sébastien','Damien','Vincent','Guillaume','Benoît','Olivier','Étienne','Rémi','Axel'] as h,
+  array['Emma','Léa','Chloé','Manon','Camille','Inès','Sarah','Julie','Laura','Marie','Pauline','Océane','Clara','Lola','Jade','Louise','Anaïs','Margaux','Justine','Élodie','Mathilde','Alice','Charlotte','Noémie','Morgane','Gwenola','Maëlle','Solenn','Aurélie','Amandine','Céline','Sophie','Claire','Marine','Lucie','Nolwenn','Typhaine','Maïwenn','Roxane','Ambre'] as f,
+  array['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau','Simon','Laurent','Lefebvre','Michel','Garcia','David','Bertrand','Roux','Vincent','Fournier','Morel','Girard','André','Mercier','Dupont','Lambert','Bonnet','François','Martinez','Le Gall','Le Goff','Le Bihan','Kerjean','Quéméner','Le Roux','Tanguy','Cabon','Le Du','Prigent','Jézéquel','Guéguen','Le Borgne','Kervella','Bothorel','Moal','Corre','Péron'] as fam,
+  array['Les Volants de l''Iroise','Raquettes d''Armor','Badminton Club des Abers','Plume et Raquette','Smash Océane','Volant Léonard','Les Smasheurs du Ponant','Club Raquette Pen Ar Bed'] as clubs;
+
 -- 4. Équipes Double Homme : 16 équipes, 4 poules de 4
 insert into public.equipes (
   tournoi_competition_id,
@@ -63,14 +76,17 @@ insert into public.equipes (
 )
 select
   tcomp.id,
-  'Joueur ' || (n * 2 - 1) || 'A', 'Club Test ' || (((n - 1) % 6) + 1),
-  'Joueur ' || (n * 2)     || 'B', 'Club Test ' || (((n - 1) % 6) + 1),
+  (nm.h)[((2 * (n - 1)) % 40) + 1] || ' ' || (nm.fam)[((2 * (n - 1)) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
+  (nm.h)[((2 * (n - 1) + 1) % 40) + 1] || ' ' || (nm.fam)[((2 * (n - 1) + 1) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
   ((n - 1) % 4) + 1,
   (n <= 4),
   'validee',
   true, false, true,
   true, false, true
 from generate_series(1, 16) as n
+cross join noms_fictifs nm
 cross join (
   select tc.id
   from public.tournoi_competitions tc
@@ -89,14 +105,17 @@ insert into public.equipes (
 )
 select
   tcomp.id,
-  'Homme ' || n, 'Club Test ' || (((n - 1) % 6) + 1),
-  'Dame '  || n, 'Club Test ' || (((n - 1) % 6) + 1),
+  (nm.h)[((n - 1) % 40) + 1] || ' ' || (nm.fam)[((n - 1) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
+  (nm.f)[((n - 1) % 40) + 1] || ' ' || (nm.fam)[((n - 1 + 17) % 47) + 1],
+  (nm.clubs)[((n - 1) % 8) + 1],
   ((n - 1) % 8) + 1,
   (n <= 8),
   'validee',
   true, false, true,
   true, false, true
 from generate_series(1, 32) as n
+cross join noms_fictifs nm
 cross join (
   select tc.id
   from public.tournoi_competitions tc
@@ -105,34 +124,28 @@ cross join (
   where t.nom = 'Tournoi Test' and ty.nom = 'Double Mixte'
 ) as tcomp;
 
--- 6. Contrôle (à lire après exécution)
+drop table if exists pg_temp.noms_fictifs;
+
+-- 6. Contrôle (le résultat de cette dernière requête s'affiche dans l'éditeur SQL)
 --    Attendu : Double Homme = 16 équipes / 4 têtes / 32 présents / 32 payés ;
---              Double Mixte = 32 équipes / 8 têtes / 64 présents / 64 payés.
+--              Double Mixte = 32 équipes / 8 têtes / 64 présents / 64 payés ;
+--              TOTAL = 48 équipes / 96 joueurs présents et payés = 480 € de cotisations (96 x 5 €).
 select
-  ty.nom                                                        as competition,
-  tc.nb_poules,
-  tc.taille_poule,
+  coalesce(ty.nom, 'TOTAL')                                     as competition,
   count(e.id)                                                   as equipes,
   count(e.id) filter (where e.tete_de_poule)                    as nb_tetes_de_poule,
-  count(distinct e.poule)                                       as nb_poules_remplies,
+  count(distinct (tc.id, e.poule)) filter (where e.poule is not null) as nb_poules_remplies,
   (count(*) filter (where e.joueur1_present)
    + count(*) filter (where e.joueur2_present))                 as joueurs_presents,
   (count(*) filter (where e.joueur1_cotisation_payee)
-   + count(*) filter (where e.joueur2_cotisation_payee))        as cotisations_payees
+   + count(*) filter (where e.joueur2_cotisation_payee))        as cotisations_payees,
+  (count(*) filter (where e.joueur1_cotisation_payee)
+   + count(*) filter (where e.joueur2_cotisation_payee))
+   * max(t.cotisation)                                          as total_cotisations_eur
 from public.tournoi_competitions tc
 join public.types_competition ty on ty.id = tc.type_competition_id
 join public.tournois t on t.id = tc.tournoi_id
 left join public.equipes e on e.tournoi_competition_id = tc.id
 where t.nom = 'Tournoi Test'
-group by ty.nom, tc.nb_poules, tc.taille_poule
-order by ty.nom;
-
--- Total des cotisations encaissées : doit afficher 480 € (96 joueurs x 5 €)
-select t.nom, t.nb_terrains, t.cotisation as cotisation_par_personne,
-       (select count(*) from public.equipes e
-          join public.tournoi_competitions tc on tc.id = e.tournoi_competition_id
-         where tc.tournoi_id = t.id) * 2 * t.cotisation as total_cotisations_eur
-from public.tournois t
-where t.nom = 'Tournoi Test';
-
-notify pgrst, 'reload schema';
+group by rollup (ty.nom)
+order by ty.nom nulls last;
