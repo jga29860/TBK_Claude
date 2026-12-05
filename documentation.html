@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012f"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012f">
+<script src="js/theme-init.js?v=20261012g"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012g">
 </head>
 <body>
 
@@ -416,7 +416,7 @@
       <p>Page réservée aux profils <strong>Tournois - Administration</strong> et <strong>Tournois - Gestion</strong> (menu Tournoi → « Saisie des scores »), pensée pour enregistrer vite le score d'un match terminé, par exemple depuis un téléphone au bord des terrains. Elle concerne le <strong>tournoi en cours</strong>.</p>
       <ol>
         <li><strong>Choix du terrain</strong> : saisir le numéro du terrain, ou toucher le terrain dans la liste. Seuls les terrains où un match est <strong>en cours</strong> (lancé depuis le planning, pas encore terminé) sont proposés ; la liste indique la compétition, la poule ou le tour, les équipes et la durée écoulée. Si le numéro saisi n'a pas de match en cours, un message rappelle les terrains disponibles.</li>
-        <li><strong>Saisie du score</strong> : le match s'affiche avec le nom des équipes et trois lignes de sets. Règle du site : match gagné en <strong>2 sets</strong> ; le 3e set n'est à saisir que si chaque équipe a gagné un set ; pas d'égalité possible dans un set. Un récapitulatif (score et vainqueur) est demandé en confirmation.</li>
+        <li><strong>Saisie du score</strong> : le match s'affiche avec le nom des équipes et trois lignes de sets, avec des boutons − / + sous chaque case (− sur une case à 0 ou vide la vide, utile pour le set 3). Règle du site : match gagné en <strong>2 sets</strong> ; le 3e set n'est à saisir que si chaque équipe a gagné un set ; pas d'égalité possible dans un set. Un récapitulatif (score et vainqueur) est demandé en confirmation.</li>
         <li><strong>Enregistrement</strong> : les scores sont enregistrés, le match passe à « Terminé » (heure de fin) et, en phase finale, le vainqueur rejoint automatiquement le match suivant. La page revient alors à la liste des terrains avec un match en cours, mise à jour.</li>
       </ol>
       <p>Si le match a déjà été terminé depuis un autre poste (planning, autre téléphone), l'enregistrement est refusé et aucun score existant n'est écrasé. La liste se rafraîchit toute seule toutes les 20 secondes. Pour corriger un score déjà enregistré, utiliser le planning.</p>
@@ -448,10 +448,10 @@
       <p>Une page pensée pour le téléphone, <strong>ouverte à tous sans connexion</strong>, regroupe tout ce qu'un joueur cherche le jour du tournoi. Elle ne modifie ni les règles du tournoi ni les pages PC : elle lit les mêmes données (équipes, matchs) et applique exactement le même classement que Phase Poule. Accès : QR code affiché en bas de l'onglet « En direct » (à imprimer), dans la fenêtre « Joueurs » du planning sur téléphone, ou menu Tournoi → « Tournoi en direct (joueurs) ».</p>
       <ul>
         <li><strong>Barre d'onglets en bas de l'écran</strong> (en haut sur PC) : Mes matchs · En direct · Poules · Tableau.</li>
-        <li><strong>Mes matchs</strong> : chacun choisit son équipe une fois (mémorisé sur son téléphone) et voit son terrain s'il joue, sinon son prochain match (adversaire, nombre approximatif de matchs avant le sien), son rang dans la poule et tous ses matchs ; son équipe est surlignée partout.</li>
+        <li><strong>Mes matchs</strong> : chacun choisit son équipe une fois (mémorisé sur son téléphone) et voit son terrain s'il joue, sinon son prochain match (adversaire, nombre approximatif de matchs avant le sien), son rang dans la poule et tous ses matchs (filtrables : Tous / À venir / En cours / Terminés, avec le nombre entre parenthèses) ; son équipe est surlignée partout.</li>
         <li><strong>« C'est à vous ! »</strong> : quand le match de l'équipe choisie est lancé, un bandeau orange s'affiche avec le terrain, le téléphone vibre et émet un bip (page ouverte), et une notification apparaît si les alertes ont été activées (bouton « 🔔 Activer les alertes »).</li>
-        <li><strong>En direct</strong> : carte de chaque terrain (libre / occupé, équipes, durée), barres d'avancement par compétition (poules, phase finale), prochains matchs dans l'ordre prévu du planning (indicatif) et derniers résultats.</li>
-        <li><strong>Poules</strong> : une carte compacte par poule (rang, équipe, joués, points, différence de sets ; ★ tête de poule), matchs de la poule dépliables ; choix de la compétition par pastilles.</li>
+        <li><strong>En direct</strong> : carte de chaque terrain (libre / occupé, équipes, durée ; <em>sur téléphone</em>, les terrains occupés s'affichent en premier en pleine largeur, les terrains libres en petites tuiles, avec le compteur « N libres sur M »), barres d'avancement par compétition (poules, phase finale), prochains matchs dans l'ordre prévu du planning (indicatif) et derniers résultats.</li>
+        <li><strong>Poules</strong> : une carte compacte par poule (rang, équipe, joués, points, différence de sets ; ★ tête de poule) avec une barre d'avancement ; dès qu'un match de la poule est terminé, un repère coloré indique les 2 premiers (vert, qualifiés en Principale) et les suivants (orange, Consolante) ; matchs de la poule dépliables ; choix de la compétition par pastilles.</li>
         <li><strong>Tableau</strong> : Principale / Consolante, <strong>un tour par écran</strong> sur téléphone (glisser vers la gauche ou toucher le nom du tour), positionné sur le tour en cours ; <strong>podium</strong> 🥇🥈🥉 dès que la finale est jouée (3<sup>es</sup> ex æquo : les perdants des demi-finales, aucune petite finale n'étant ajoutée).</li>
         <li><strong>Mise à jour</strong> automatique toutes les 15 secondes (45 s en arrière-plan), avec l'indication « il y a 12 s » et un bouton ↻ pour actualiser.</li>
         <li><strong>Installable</strong> : bouton « 📲 Installer » (ou menu du navigateur → « Ajouter à l'écran d'accueil ») pour l'ouvrir comme une application, en plein écran, avec l'icône du club. Aucune donnée n'est mise en cache : tout reste lu en direct.</li>
@@ -854,12 +854,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012f"></script>
-<script src="js/tableaux-mobile.js?v=20261012f"></script>
-<script src="js/supabase-config.js?v=20261012f"></script>
-<script src="js/auth.js?v=20261012f"></script>
-<script src="js/theme.js?v=20261012f"></script>
-<script src="js/main.js?v=20261012f"></script>
-<script src="js/documentation.js?v=20261012f"></script>
+<script src="js/menu-mobile.js?v=20261012g"></script>
+<script src="js/tableaux-mobile.js?v=20261012g"></script>
+<script src="js/supabase-config.js?v=20261012g"></script>
+<script src="js/auth.js?v=20261012g"></script>
+<script src="js/theme.js?v=20261012g"></script>
+<script src="js/main.js?v=20261012g"></script>
+<script src="js/documentation.js?v=20261012g"></script>
 </body>
 </html>

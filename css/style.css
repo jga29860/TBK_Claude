@@ -2153,3 +2153,57 @@ html.td-sombre .td-puce.actif{ color:#fff; }
   .ss-score-table thead th{ font-size:0.8rem; }
   .ss-score-table tbody th{ white-space:normal; }
 }
+
+/* ===== Améliorations mobile : Tournoi en direct, poules, saisie des scores ===== */
+/* Écran de chargement (à la place d'une page vide pendant la première lecture) */
+.td-squelette[hidden]{ display:none; }
+.td-squelette div{
+  height:84px; border-radius:14px; margin-bottom:10px;
+  background: linear-gradient(90deg, var(--c-fond-neutre) 25%, var(--pale) 50%, var(--c-fond-neutre) 75%);
+  background-size:200% 100%; animation: td-brille 1.3s ease-in-out infinite;
+}
+@keyframes td-brille{ from{ background-position:200% 0; } to{ background-position:-200% 0; } }
+@media (prefers-reduced-motion: reduce){ .td-squelette div{ animation:none; } }
+
+/* Poules : avancement + repère Principale (vert) / Consolante (orange) */
+.td-barre-poule{ margin:0 0 8px; }
+.td-qualifie td:first-child{ box-shadow: inset 4px 0 0 var(--green); }
+.td-consolante td:first-child{ box-shadow: inset 4px 0 0 var(--c-paiement); }
+.td-legende-poules{ font-size:0.8rem; color: var(--ink-soft); margin:0 0 8px; }
+.td-pastille{ display:inline-block; width:10px; height:10px; border-radius:50%; }
+.td-pastille-qualifie{ background: var(--green); }
+.td-pastille-consolante{ background: var(--c-paiement); }
+.td-puces-filtre{ margin-bottom:4px; }
+
+/* Compteur de terrains libres : téléphone uniquement */
+.td-compteur-libres{ display:none; }
+
+@media (max-width: 760px){
+  /* En direct : terrains occupés en pleine largeur d'abord, terrains libres en petites tuiles */
+  .td-terrains{ grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .td-terrain-occupe{ grid-column: 1 / -1; order:-1; }
+  .td-terrain-libre{ min-height:0; padding:8px 6px; text-align:center; }
+  .td-terrain-libre .td-terrain-num{ font-size:0.85rem; margin-bottom:0; }
+  .td-terrain-libre .td-terrain-equipes{ font-size:0.72rem; color: var(--c-vert-statut); }
+  .td-compteur-libres{ display:inline; font-family: var(--font-body); font-size:0.8rem; font-weight:600; color: var(--ink-soft); }
+
+  /* Zones tactiles d'au moins 44 px dans le bandeau (pages publiques du tournoi) */
+  .td-page .site-header .logo, .td-page .site-header .header-icon-btn, .td-page .site-header .auth-state a,
+  .td-page .site-header .auth-state button, .td-page .site-header .nav-toggle,
+  .page-tournoi-public .site-header .logo, .page-tournoi-public .site-header .header-icon-btn,
+  .page-tournoi-public .site-header .auth-state a, .page-tournoi-public .site-header .auth-state button,
+  .page-tournoi-public .site-header .nav-toggle{ min-height:44px; min-width:44px; }
+  .td-page .site-header .logo, .page-tournoi-public .site-header .logo{ display:inline-flex; align-items:center; }
+}
+
+/* Saisie des scores : boutons − / + sous chaque champ, champs plus grands */
+.ss-champ{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.ss-pas-ligne{ display:flex; gap:6px; }
+.ss-pas{
+  width:44px; height:44px; padding:0; border-radius:10px; border:1px solid var(--border);
+  background: var(--pale); color: var(--ink); font-size:1.4rem; font-weight:800; line-height:1; cursor:pointer;
+  font-family: var(--font-body);
+}
+.ss-pas:active{ background: var(--c-fond-valide); }
+.ss-pas:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
+.ss-score-table .ss-input{ height:56px; }

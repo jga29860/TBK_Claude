@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TBK Tournoi">
 <link rel="apple-touch-icon" href="images/icone-tournoi-192.png">
-<script src="js/theme-init.js?v=20261012f"></script>
+<script src="js/theme-init.js?v=20261012g"></script>
 <script>try { if (localStorage.getItem('tbk_td_sombre') === '1') document.documentElement.classList.add('td-sombre'); } catch (e) {}</script>
-<link rel="stylesheet" href="css/style.css?v=20261012f">
+<link rel="stylesheet" href="css/style.css?v=20261012g">
 </head>
 <body class="td-page">
 
@@ -55,6 +55,8 @@
     <button type="button" class="td-appel-fermer" id="tdAppelFermer" aria-label="Fermer">✕</button>
   </div>
 
+  <div id="tdChargement" class="td-squelette" aria-hidden="true"><div></div><div></div><div></div></div>
+
   <div id="tdAucun" class="status-panel" hidden>
     <h2>Aucun tournoi en cours</h2>
     <p>Revenez le jour du tournoi : cette page affichera vos matchs, les terrains et les résultats en direct.</p>
@@ -73,7 +75,7 @@
 
   <!-- ===== En direct ===== -->
   <section class="td-vue" id="vue-direct" data-vue="direct" hidden>
-    <h2 class="td-h2">Terrains</h2>
+    <h2 class="td-h2">Terrains <span class="td-compteur-libres" id="tdCompteurLibres"></span></h2>
     <div class="td-terrains" id="tdTerrains"></div>
     <h2 class="td-h2">Avancement</h2>
     <div id="tdAvancement"></div>
@@ -110,12 +112,12 @@
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012f"></script>
-<script src="js/supabase-config.js?v=20261012f"></script>
-<script src="js/visite-log.js?v=20261012f"></script>
-<script src="js/auth.js?v=20261012f"></script>
-<script src="js/theme.js?v=20261012f"></script>
-<script src="js/main.js?v=20261012f"></script>
-<script src="js/tournoi-direct.js?v=20261012f"></script>
+<script src="js/menu-mobile.js?v=20261012g"></script>
+<script src="js/supabase-config.js?v=20261012g"></script>
+<script src="js/visite-log.js?v=20261012g"></script>
+<script src="js/auth.js?v=20261012g"></script>
+<script src="js/theme.js?v=20261012g"></script>
+<script src="js/main.js?v=20261012g"></script>
+<script src="js/tournoi-direct.js?v=20261012g"></script>
 </body>
 </html>

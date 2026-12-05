@@ -308,6 +308,44 @@ function annulerSaisie() {
 }
 
 // ------------------------------------------------------------
+// Boutons − / + sous chaque champ de score (saisie au pouce)
+// ------------------------------------------------------------
+
+/** Ajoute 1 point (+) ou en retire 1 (−). Depuis une case vide, + donne 1 ;
+ *  − sur 0 ou sur une case vide la vide (utile pour le set 3, facultatif). */
+function changerPoints(input, delta) {
+  const n = lireNombre(input.value);
+  const courant = (n === null || Number.isNaN(n)) ? null : n;
+  let suivant;
+  if (delta < 0) suivant = (courant === null || courant <= 0) ? null : courant - 1;
+  else suivant = Math.min(99, (courant === null ? 0 : courant) + 1);
+  input.value = suivant === null ? '' : String(suivant);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function ajouterBoutonsPas() {
+  document.querySelectorAll('.ss-input').forEach(input => {
+    if (input.closest('.ss-champ')) return;
+    const champ = document.createElement('div');
+    champ.className = 'ss-champ';
+    input.parentNode.insertBefore(champ, input);
+    champ.appendChild(input);
+    const ligne = document.createElement('div');
+    ligne.className = 'ss-pas-ligne';
+    [['−', -1, 'Retirer 1 point'], ['+', 1, 'Ajouter 1 point']].forEach(([texte, delta, libelle]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ss-pas';
+      b.textContent = texte;
+      b.setAttribute('aria-label', `${libelle} — ${input.getAttribute('aria-label') || ''}`);
+      b.addEventListener('click', () => changerPoints(input, delta));
+      ligne.appendChild(b);
+    });
+    champ.appendChild(ligne);
+  });
+}
+
+// ------------------------------------------------------------
 // Démarrage
 // ------------------------------------------------------------
 
@@ -325,6 +363,7 @@ async function initPage() {
   deniedPanel.hidden = true;
   mainPanel.hidden = false;
 
+  ajouterBoutonsPas();
   document.getElementById('terrainForm').addEventListener('submit', validerChoixTerrain);
   document.getElementById('scoreForm').addEventListener('submit', enregistrerScore);
   document.getElementById('annulerBtn').addEventListener('click', annulerSaisie);
