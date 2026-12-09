@@ -1349,3 +1349,15 @@ Aucun script SQL à exécuter. `js/tournois.js` (`nomsEquipeFictive`, `nomFictif
 Aucune migration à exécuter : seuls des scripts de test facultatifs changent (`supabase/test_tournoi_dh_dmixte.sql`, `test_tournoi_dm_dh.sql`, `test_tournoi_poules_terminees.sql`). Ils reprennent les mêmes listes que le mode test du site (`js/tournois.js`) : vrais prénoms et noms inventés (« Lucas Martin », « Nolwenn Kerjean »…) et clubs fictifs à la place de « Joueur 1A », « Homme 3 », « Mixte 5A », « Club Test n » ; prénoms masculins ou féminins selon la compétition (homme + dame en double mixte) ; aucun doublon « prénom + nom » ; partenaires du même club et de noms de famille différents. Les listes sont chargées dans une table temporaire (`noms_fictifs`), supprimée avant les contrôles : aucune table du site n'est modifiée.
 
 Correctif dans `test_tournoi_dh_dmixte.sql` : le script se terminait par `notify pgrst`, et l'éditeur SQL de Supabase n'affiche que le résultat de la dernière requête — les contrôles n'étaient donc jamais visibles. Il se termine maintenant par une seule requête de contrôle (une ligne par compétition + une ligne TOTAL : 48 équipes, 96 joueurs présents et payés, 480 € de cotisations). Dans `test_tournoi_poules_terminees.sql`, le classement des poules reste déterministe (ordre alphabétique de « Prénom Nom »).
+
+## Émargement : nouvel affichage sur téléphone
+
+Aucun script SQL à exécuter : aucune table ni colonne ajoutée, mêmes champs de `equipes` (présent, absent, cotisation payée, nom, club). Inspiré de l'affichage mobile de Badzooka. L'affichage PC est inchangé.
+
+**`emargement.html` / `js/emargement.js` / `css/style.css`** (téléphone, ≤ 760 px uniquement ; bloc `#emargMobile`, le bandeau et les tableaux PC y sont masqués et inversement) :
+- Tuiles présents / réglé avec barres, recherche, filtres à compteurs (Pas arrivés, À encaisser, Complets, Absents), bascule Par poule / A → Z, poules repliables avec jauge, choix de la compétition (`emRendre`, `emCarte`).
+- Carte par équipe : nom sur plusieurs lignes au lieu d'être tronqué, boutons Présent / Payé de 44 px avec texte, bande de couleur d'état, « Tout valider » (présent + payé pour toute l'équipe ; remplacé par « Modifier » si un joueur est absent, pour ne pas effacer l'absence).
+- Fenêtre de modification d'équipe (nom, club, En attente / Présent / Absent, cotisation) et bandeau « Annuler » pendant 6 secondes après chaque action (`emAppliquer` : mise à jour Supabase, annulation = restauration des valeurs précédentes).
+- Mode sombre au choix (`html.td-sombre`, mémoire `tbk_td_sombre` partagée avec Tournoi en direct, appliqué seulement sur téléphone), couleurs reprises des variables CSS existantes.
+- Mesures (15 équipes, 375 px) : 3,6 écrans au lieu de 5,4 ; 126 px par équipe de 2 joueurs au lieu de 206 ; nom de 109 px au lieu de 50 ; boutons de 68 × 44 px avec texte au lieu de 33 × 42 en icône seule.
+- `documentation.html` 6.4 mise à jour. Version des fichiers : `?v=20261012j`.
