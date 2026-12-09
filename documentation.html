@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012i"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012i">
+<script src="js/theme-init.js?v=20261012j"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012j">
 </head>
 <body>
 
@@ -391,6 +391,17 @@
       <h3 class="admin-subheading">6.4 Émargement (emargement.html)</h3>
       <p>Bandeau du haut fixe : cotisation, recherche instantanée, compteur de présents / inscrits, montant réglé — recalculés en direct.</p>
       <p>L'émargement se fait <strong>par joueur</strong> (et non par équipe) : chaque joueur d'un double a ses propres cases Présent / Absent / Cotisation payée. Par défaut, chaque joueur est "absent" et "non payé" à l'inscription. Nom et club restent modifiables sur cette page. Un filtre permet d'afficher uniquement les équipes avec au moins un absent.</p>
+      <p><strong>Sur téléphone</strong>, la page change d'affichage (le PC reste identique) :</p>
+      <ul>
+        <li>deux tuiles de progression (présents sur inscrits, montant réglé) avec barre ; un trait fin reste en haut de l'écran pendant le défilement ;</li>
+        <li>recherche par nom ou club, et filtres à compteurs : <em>Tous</em>, <em>Pas arrivés</em>, <em>À encaisser</em> (joueurs non absents n'ayant pas payé), <em>Complets</em> (tous présents et payés), <em>Absents</em> ;</li>
+        <li>bascule <em>Par poule</em> (poules repliables, avec jauge) ou <em>A → Z</em> ; choix de la compétition avec le nombre d'équipes complètes ;</li>
+        <li>une carte par équipe : nom lisible, club, boutons <em>Présent</em> et <em>Payé</em> par joueur, bande de couleur selon l'état (vert : complète, orange : à encaisser, rouge : absent) ;</li>
+        <li><em>Tout valider</em> marque en un geste tous les joueurs de l'équipe présents et payés ; pour une équipe comptant un absent, le bouton devient <em>Modifier</em> ;</li>
+        <li>toucher un nom ouvre une fenêtre pour corriger nom et club, choisir <em>En attente / Présent / Absent</em> et la cotisation ;</li>
+        <li>chaque action affiche un bandeau <em>Annuler</em> pendant 6 secondes ;</li>
+        <li>mode sombre au choix (🌙), mémorisé sur le téléphone, commun avec la page Tournoi en direct.</li>
+      </ul>
 
       <h3 class="admin-subheading">6.5 Courses du tournoi (courses.html)</h3>
       <p>Suivi des achats effectués pour le tournoi (boissons, collations, lots…) : ajout/modification/suppression d'un article (libellé, quantité, prix unitaire), avec un total automatique en bas de liste. Réservée aux profils Tournois (Administration, Gestion, ou le droit dédié "Tournois - Courses/Achats"). Nécessite un tournoi en cours.</p>
@@ -865,12 +876,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012i"></script>
-<script src="js/tableaux-mobile.js?v=20261012i"></script>
-<script src="js/supabase-config.js?v=20261012i"></script>
-<script src="js/auth.js?v=20261012i"></script>
-<script src="js/theme.js?v=20261012i"></script>
-<script src="js/main.js?v=20261012i"></script>
-<script src="js/documentation.js?v=20261012i"></script>
+<script src="js/menu-mobile.js?v=20261012j"></script>
+<script src="js/tableaux-mobile.js?v=20261012j"></script>
+<script src="js/supabase-config.js?v=20261012j"></script>
+<script src="js/auth.js?v=20261012j"></script>
+<script src="js/theme.js?v=20261012j"></script>
+<script src="js/main.js?v=20261012j"></script>
+<script src="js/documentation.js?v=20261012j"></script>
 </body>
 </html>

@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Émargement tournoi — TBK</title>
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
-<script src="js/theme-init.js?v=20261012i"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012i">
+<script>try { if (window.innerWidth <= 760 && localStorage.getItem('tbk_td_sombre') === '1') document.documentElement.classList.add('td-sombre'); } catch (e) {}</script>
+<script src="js/theme-init.js?v=20261012j"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012j">
 </head>
 <body>
 
@@ -58,6 +59,36 @@
         </div>
       </section>
 
+      <!-- ===== Affichage téléphone (≤ 760 px) : remplace le bandeau et les tableaux ci-dessous ===== -->
+      <div id="emargMobile" class="emarg-m">
+        <div class="em-tuiles" id="emTuiles"></div>
+        <div class="em-collant">
+          <div class="em-progres" id="emProgres"></div>
+          <div class="em-recherche">
+            <input type="search" id="emRecherche" placeholder="Nom ou club" aria-label="Rechercher un joueur ou un club" autocomplete="off">
+            <button type="button" id="emEffacer" class="em-effacer" aria-label="Effacer la recherche" hidden>✕</button>
+          </div>
+          <div class="em-filtres" id="emFiltres" role="group" aria-label="Filtrer les équipes"></div>
+        </div>
+        <div class="em-outils">
+          <div class="em-seg" role="group" aria-label="Affichage">
+            <button type="button" id="emVuePoules" aria-pressed="true">Par poule</button>
+            <button type="button" id="emVueAZ" aria-pressed="false">A → Z</button>
+          </div>
+          <button type="button" id="emTheme" class="em-theme" aria-label="Passer en mode sombre">🌙</button>
+        </div>
+        <div class="em-pilules" id="emCompetitions" role="group" aria-label="Compétition"></div>
+        <p class="em-aide">Touchez un nom pour le corriger ou marquer une absence.</p>
+        <div id="emListe"></div>
+
+        <div class="em-toast" id="emToast" role="status" aria-live="polite">
+          <span id="emToastMsg"></span><button type="button" id="emToastAnnuler">Annuler</button>
+        </div>
+        <div class="em-fond" id="emFond" hidden>
+          <div class="em-feuille" id="emFeuille" role="dialog" aria-modal="true" aria-labelledby="emFeuilleTitre"></div>
+        </div>
+      </div>
+
       <!-- ===== Listes par compétition ===== -->
       <div id="competitionsContainer"></div>
 
@@ -74,12 +105,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012i"></script>
-<script src="js/tableaux-mobile.js?v=20261012i"></script>
-<script src="js/supabase-config.js?v=20261012i"></script>
-<script src="js/auth.js?v=20261012i"></script>
-<script src="js/theme.js?v=20261012i"></script>
-<script src="js/main.js?v=20261012i"></script>
-<script src="js/emargement.js?v=20261012i"></script>
+<script src="js/menu-mobile.js?v=20261012j"></script>
+<script src="js/tableaux-mobile.js?v=20261012j"></script>
+<script src="js/supabase-config.js?v=20261012j"></script>
+<script src="js/auth.js?v=20261012j"></script>
+<script src="js/theme.js?v=20261012j"></script>
+<script src="js/main.js?v=20261012j"></script>
+<script src="js/emargement.js?v=20261012j"></script>
 </body>
 </html>
