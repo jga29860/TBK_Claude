@@ -1384,3 +1384,15 @@ Aucun script SQL à exécuter : aucune table ni colonne ajoutée, lecture seule 
 - « Saisir notre score » : cases de 60 px avec boutons − / + de 44 px (`tdChampSet`, `tdChangerPoints`), résultat annoncé en direct (`tdMajApercuScore`). Sur PC, le formulaire garde son apparence.
 - Correctif : le formulaire de score (ouvert ou non, code et scores tapés) est conservé lors de l'actualisation automatique de 15 secondes (`tdMemoriserSaisie` / `tdRestaurerSaisie`), au lieu d'être vidé.
 - `documentation.html` 6.10bis mise à jour. Version des fichiers : `?v=20261012l`.
+
+## Planning : cartes de match lisibles sur téléphone
+
+Aucun script SQL à exécuter : aucune table ni colonne ajoutée. Inspiré de l'affichage mobile de Badzooka ; dernier des trois écrans (après Saisie des scores et Tournoi en direct). Le planning PC est inchangé.
+
+**`js/planning.js` / `planning.html` / `css/style.css`** (téléphone, ≤ 760 px) :
+- Carte de match repliée : équipes (la gagnante en vert), terrain et scores visibles sans déplier (`cell-nom-resume`, `resumePiedMatch`) ; la carte dépliée masque les cellules Équipe 1, Équipe 2 et Statut devenues redondantes.
+- Correctif : le badge de statut était toujours gris (`statut-cloture` en dur). Il suit désormais l'état (`classeBadgeStatut`) avec les teintes de Tournoi en direct : En cours orange, Terminé vert, Non lancé neutre ; bande de couleur à gauche de la carte (`row-en-cours`, `row-termine`).
+- Bouton « Lancer » de 48 px visible sans déplier la carte ; « Annuler le lancement » reste dans la carte dépliée.
+- Bandeau du haut allégé : « Générer / régénérer tout le planning » rangé dans la partie dépliable (libellé du bouton de pliage complété), filtres sur 3 colonnes, marges réduites.
+- Cibles tactiles de 44 px et textes de 0,75 rem au minimum (réglages, terrains, top 5, QR, filtres).
+- `documentation.html` 6.10bis mise à jour. Version des fichiers : `?v=20261012m`.

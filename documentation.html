@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012l"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012l">
+<script src="js/theme-init.js?v=20261012m"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012m">
 </head>
 <body>
 
@@ -488,6 +488,7 @@
         <li><strong>🏸 Terrains</strong> (avec le nombre de terrains libres) : occupation de chaque terrain ; toucher un terrain occupé ouvre la saisie de son score.</li>
         <li><strong>📊 Avancement</strong> : matchs joués / total, matchs en cours, terrains libres, durée moyenne, barres par compétition et par phase.</li>
         <li><strong>📨 Joueurs</strong> (pastille rouge = scores à valider) : QR code de la page Tournoi en direct, et <strong>saisie du score par les joueurs</strong> (facultative, désactivée par défaut) : une fois activée, chaque terrain reçoit un code de 4 caractères (bouton « Imprimer » : une page par terrain, à afficher sur place). Le joueur d'un match en cours saisit dans « Mes matchs » le code de son terrain et le score ; le serveur vérifie le code, que le match est bien en cours et que le score désigne un vainqueur (2 sets gagnants). Le score n'est qu'une <strong>proposition</strong> : vous la <strong>validez</strong>, la <strong>corrigez</strong> ou la <strong>rejetez</strong> dans cette fenêtre ; rien n'est appliqué sans validation. « Nouveaux codes » rend les anciens codes inutilisables.</li>
+        <li><strong>Cartes de match lisibles sans les déplier</strong> (téléphone) : chaque carte affiche le numéro, la compétition ou la poule, un badge de statut en couleur (<strong>En cours</strong> orange, <strong>Terminé</strong> vert, <strong>Non lancé</strong> gris — mêmes teintes que Tournoi en direct), les deux équipes (la gagnante en vert), le terrain et les scores ; une bande de couleur à gauche rappelle l'état. Le bouton <strong>Lancer</strong> (48 px) est visible directement sous les équipes d'un match non lancé ; « Annuler le lancement », le choix du terrain et les scores restent dans la carte dépliée. Le bandeau du haut est allégé (le bouton « Générer / régénérer tout le planning » est rangé dans la partie dépliable « Réglages, terrains, top 5, génération ») et les boutons, champs et textes ont au moins 44 px de haut et 0,75 rem.</li>
         <li><strong>Mise en place</strong> de la saisie par les joueurs : exécuter une fois <code>supabase/migration_tournoi_saisie_joueurs.sql</code> (nouvelles tables uniquement ; sans ce script, tout le reste fonctionne).</li>
       </ul>
       <p><strong>Pages publiques du tournoi sur téléphone</strong> (Phase Poule, Phase finale, inscription publique, bénévoles) : boutons et champs d'au moins 44 px de haut et texte de saisie à 16 px (plus de zoom automatique de l'iPhone).</p>
@@ -878,12 +879,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012l"></script>
-<script src="js/tableaux-mobile.js?v=20261012l"></script>
-<script src="js/supabase-config.js?v=20261012l"></script>
-<script src="js/auth.js?v=20261012l"></script>
-<script src="js/theme.js?v=20261012l"></script>
-<script src="js/main.js?v=20261012l"></script>
-<script src="js/documentation.js?v=20261012l"></script>
+<script src="js/menu-mobile.js?v=20261012m"></script>
+<script src="js/tableaux-mobile.js?v=20261012m"></script>
+<script src="js/supabase-config.js?v=20261012m"></script>
+<script src="js/auth.js?v=20261012m"></script>
+<script src="js/theme.js?v=20261012m"></script>
+<script src="js/main.js?v=20261012m"></script>
+<script src="js/documentation.js?v=20261012m"></script>
 </body>
 </html>

@@ -973,11 +973,30 @@ function calculerEtatMatch(m) {
 
   let statut, rowClass = '';
   if (m.heure_lancement && m.heure_fin) { statut = 'Terminé'; rowClass = 'row-termine'; }
-  else if (m.heure_lancement && !m.heure_fin) { statut = 'En cours'; }
+  else if (m.heure_lancement && !m.heure_fin) { statut = 'En cours'; rowClass = 'row-en-cours'; }
   else if (!lancable) { statut = 'Non lancé'; rowClass = 'row-indisponible'; }
   else { statut = 'Non lancé'; }
 
   return { lancable, winnerId, duree, heureLancement, motifIndisponible, statut, rowClass };
+}
+
+/** Couleur du badge de statut (carte repliée sur téléphone) : mêmes teintes que
+ *  Tournoi en direct — en cours orange, terminé vert, non lancé neutre. */
+function classeBadgeStatut(statut) {
+  if (statut === 'En cours') return 'st-en-cours';
+  if (statut === 'Terminé') return 'st-termine';
+  return 'st-non-lance';
+}
+
+/** Ligne de pied de la carte repliée (téléphone) : terrain et scores. */
+function resumePiedMatch(m, statut) {
+  const morceaux = [];
+  if (m.terrain) morceaux.push(`Terrain ${m.terrain}`);
+  const sets = [1, 2, 3]
+    .filter(n => m[`set${n}_e1`] !== null && m[`set${n}_e1`] !== undefined && m[`set${n}_e2`] !== null && m[`set${n}_e2`] !== undefined)
+    .map(n => `${m[`set${n}_e1`]}-${m[`set${n}_e2`]}`);
+  if (sets.length) morceaux.push(sets.join('  '));
+  return morceaux.join(' · ');
 }
 
 /** Rendu commun d'une ligne de match : tableau à colonnes classiques
@@ -1004,7 +1023,12 @@ function renderLigneMatch(m, infoLabel, poule) {
       <td class="cell-nom">
         <span class="cell-nom-chevron">▸</span>
         <span class="cell-nom-texte">#${m.numero} ${escapeHtml(infoLabel)}</span>
-        <span class="cell-nom-statut-mobile"><span class="statut-badge statut-cloture">${escapeHtml(statut)}</span></span>
+        <span class="cell-nom-statut-mobile"><span class="statut-badge ${classeBadgeStatut(statut)}">${escapeHtml(statut)}</span></span>
+        <span class="cell-nom-resume">
+          <span class="cr-eq ${winnerId === m.equipe1_id ? 'cr-gagnante' : ''}">${escapeHtml(nomEquipe1)}</span>
+          <span class="cr-eq ${winnerId === m.equipe2_id ? 'cr-gagnante' : ''}">${escapeHtml(nomEquipe2)}</span>
+          <span class="cr-pied">${escapeHtml(resumePiedMatch(m, statut))}</span>
+        </span>
       </td>
       ${poule !== undefined ? `<td data-label="Poule" class="planning-nowrap">Poule ${poule ?? '—'}</td>` : ''}
       <td data-label="Équipe 1" title="${escapeHtml(nomEquipe1)}" class="planning-nowrap ${winnerId === m.equipe1_id ? 'equipe-gagnante' : ''}">${escapeHtml(nomEquipe1)}</td>
@@ -1247,8 +1271,7 @@ function bindMatchRowEvents() {
 
   document.querySelectorAll('.match-table .cell-nom').forEach(cell => {
     cell.addEventListener('click', () => {
-      cell.closest('tr').classList.toggle('row-expanded');
-    });
+      cell.closest('tr').classList.toggle('row-expanded');    });
   });
 
   document.querySelectorAll('.lancer-btn').forEach(btn => {
