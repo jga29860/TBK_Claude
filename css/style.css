@@ -2266,6 +2266,47 @@ html.td-sombre .td-puce.actif{ color:#fff; }
 .form-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; font-weight:600; cursor:pointer; }
 .form-check input[type="checkbox"]{ width:20px; height:20px; margin-top:2px; flex-shrink:0; }
 
+/* Planning sur téléphone : cartes de match lisibles dès l'état replié (équipes, terrain, scores,
+   statut en couleur, « Lancer » visible), bandeau du haut allégé, cibles tactiles de 44 px.
+   Mêmes teintes d'état que Tournoi en direct. Le PC reste inchangé. */
+.cell-nom-resume{ display:none; }
+@media (max-width: 760px){
+  .match-table td.cell-nom{ flex-wrap:wrap; row-gap:6px; padding:12px 14px 12px 18px; }
+  .match-table .cell-nom-texte{ font-size:0.82rem; font-weight:700; color: var(--ink-soft); }
+  .cell-nom-statut-mobile .statut-badge{ font-size:0.78rem; padding:3px 10px; }
+  .statut-badge.st-en-cours{ background: var(--c-fond-attente); color: var(--c-texte-attente); }
+  .statut-badge.st-termine{ background: var(--c-fond-valide); color: var(--c-vert-statut); }
+  .statut-badge.st-non-lance{ background: var(--c-fond-neutre); color: var(--c-texte-neutre); }
+  .cell-nom-resume{ display:flex; flex-direction:column; gap:2px; flex-basis:100%; font-weight:400; }
+  .cr-eq{ font-size:1rem; font-weight:600; overflow-wrap:anywhere; }
+  .cr-gagnante{ font-weight:800; color: var(--c-vert-statut); }
+  .cr-pied{ margin-top:2px; font-size:0.85rem; font-weight:600; color: var(--ink-soft); }
+  .cr-pied:empty{ display:none; }
+  .match-table tr.row-en-cours td.cell-nom{ box-shadow: inset 5px 0 0 var(--c-paiement); }
+  .match-table tr.row-termine td.cell-nom{ box-shadow: inset 5px 0 0 var(--c-vert-statut); }
+  .match-table tr.row-termine{ opacity:0.9; background: var(--white) !important; }
+  /* « Lancer » visible sans déplier la carte (« Annuler le lancement » reste dans la carte dépliée) */
+  .match-table tr td[data-label="Actions"]:has(.lancer-btn){ display:block; padding:0 14px 12px; }
+  .match-table .lancer-btn, .match-table .annuler-lancement-btn{ min-height:48px; width:100%; font-weight:800; }
+  .match-table tr.row-expanded td[data-label="Équipe 1"], .match-table tr.row-expanded td[data-label="Équipe 2"], .match-table tr.row-expanded td[data-label="Statut"]{ display:none; }
+
+  /* Bandeau du haut : plus lisible, « Générer » rangé dans la partie dépliable */
+  .planning-top-toggle-mobile{ min-height:44px; font-size:0.9rem; }
+  #planningHint:empty{ display:none; }
+  .planning-top-section{ padding:6px 12px 8px; }
+  .planning-toolbar-row{ margin-top:4px; padding-top:6px; gap:6px; }
+  .planning-toolbar-row .planning-kpi-inline{ flex:1 1 40%; font-size:0.82rem; }
+  .planning-toolbar-row .filter-mode-btn{ flex:1 1 30%; min-height:44px; padding:6px 4px; font-size:0.82rem; white-space:normal; line-height:1.2; }
+  .planning-top-section:not(.planning-top-expanded) #generateBtn{ display:none; }
+  #generateBtn{ min-height:48px; width:100%; font-size:0.9rem; white-space:normal; }
+  .planning-settings .field-grid label{ font-size:0.75rem; }
+  .planning-settings .field-grid input, .planning-settings .field-grid select{ padding:8px; font-size:0.95rem; min-height:44px; }
+  .terrain-btn{ min-height:44px; font-size:0.85rem; }
+  .top5-item{ min-height:44px; font-size:0.8rem; padding:8px 10px; }
+  .planning-qr-item span{ font-size:0.78rem; }
+  .planning-qr-item small{ font-size:0.75rem; }
+}
+
 /* Tournoi en direct sur téléphone : carte d'état d'abord, textes lisibles, terrains plus nets,
    saisie du score avec − / + et résultat annoncé. Le PC reste inchangé. */
 .td-pas, .td-champ-lib, .td-saisie-apercu, .td-legende-classement{ display:none; }
