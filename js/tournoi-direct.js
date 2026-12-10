@@ -283,6 +283,9 @@ function tdRendreSelectEquipe() {
   const html = `<option value="">— Choisir mon équipe —</option>${groupes}`;
   if (select.dataset.html !== html) { select.innerHTML = html; select.dataset.html = html; }
   select.value = moi && tdEquipe(moi) ? moi : '';
+  // Équipe choisie : la carte « Mon équipe » se réduit sur téléphone (voir style.css)
+  const carteChoix = select.closest('.td-carte');
+  if (carteChoix) carteChoix.classList.toggle('td-choix-compact', !!(moi && tdEquipe(moi)));
   const btn = document.getElementById('tdAlertes');
   btn.hidden = !moi || !('Notification' in window) || Notification.permission !== 'default';
 }
@@ -361,6 +364,7 @@ function tdRendreMes() {
   }
 
   const listeMes = mes.filter(m => tdGroupeFiltre(m, td.filtreMes));
+  const saisieEnCours = tdMemoriserSaisie(zone);
   zone.innerHTML = `
     <div class="td-carte td-carte-moi">
       <div class="td-moi-nom">${escapeHtml(tdNomEquipe(moi))}</div>
@@ -372,6 +376,28 @@ function tdRendreMes() {
     ${tdFiltresMes(mes)}
     ${listeMes.length ? listeMes.map(m => tdCarteMatch(m, moi)).join('') : `<p class="td-vide">${mes.length ? 'Aucun match dans cette catégorie.' : 'Aucun match pour le moment.'}</p>`}`;
   tdBindFormulaireScore();
+  tdRestaurerSaisie(zone, saisieEnCours);
+}
+
+/** La page se rafraîchit toute seule : on garde le formulaire de score
+ *  (ouvert ou non, code et scores déjà tapés) pour ne pas le vider en cours de saisie. */
+function tdMemoriserSaisie(zone) {
+  const bloc = zone.querySelector('.td-saisie-joueur');
+  if (!bloc) return null;
+  return {
+    match: bloc.dataset.match,
+    ouvert: bloc.open,
+    code: bloc.querySelector('.td-code').value,
+    valeurs: [...bloc.querySelectorAll('.td-set')].map(i => i.value)
+  };
+}
+function tdRestaurerSaisie(zone, etat) {
+  const bloc = zone.querySelector('.td-saisie-joueur');
+  if (!etat || !bloc || bloc.dataset.match !== etat.match) return;
+  bloc.open = etat.ouvert;
+  bloc.querySelector('.td-code').value = etat.code;
+  bloc.querySelectorAll('.td-set').forEach((i, k) => { i.value = etat.valeurs[k] || ''; });
+  tdMajApercuScore(bloc);
 }
 
 /** Un match appartient-il au filtre choisi ? « À venir » regroupe les matchs
@@ -393,6 +419,49 @@ function tdFiltresMes(mes) {
 }
 
 // ----- Saisie du score par les joueurs -----
+
+/** Case de score d'un set. Sur téléphone, boutons − / + de part et d'autre
+ *  (masqués sur PC par le CSS) ; le libellé « Nous / Eux » reste en placeholder. */
+function tdChampSet(n, qui, libelle, libelleAria) {
+  return `<div class="td-champ"><span class="td-champ-lib">${libelle}</span><div class="td-pas-rang">
+    <button type="button" class="td-pas" data-delta="-1" aria-label="Retirer 1 point — set ${n}, ${libelleAria}">−</button>
+    <input type="number" min="0" max="99" inputmode="numeric" class="td-set" data-set="${n}" data-qui="${qui}" aria-label="Set ${n} — ${libelleAria}" placeholder="${libelle}">
+    <button type="button" class="td-pas" data-delta="1" aria-label="Ajouter 1 point — set ${n}, ${libelleAria}">+</button></div></div>`;
+}
+
+/** Annonce en direct le résultat saisi (« Nous gagnons 2-0 ») ou ce qui manque. */
+function tdMajApercuScore(bloc) {
+  const p = bloc && bloc.querySelector('.td-saisie-apercu');
+  if (!p) return;
+  const lire = (n, qui) => bloc.querySelector(`.td-set[data-set="${n}"][data-qui="${qui}"]`).value.trim();
+  const sets = [1, 2, 3].map(n => [lire(n, 'nous'), lire(n, 'eux')]);
+  if (sets.every(s => s[0] === '' && s[1] === '')) { p.textContent = ''; p.className = 'td-saisie-apercu'; return; }
+  const fictif = { equipe1_id: 'a', equipe2_id: 'b' };
+  sets.forEach((s, i) => {
+    fictif[`set${i + 1}_e1`] = s[0] === '' ? null : parseInt(s[0], 10);
+    fictif[`set${i + 1}_e2`] = s[1] === '' ? null : parseInt(s[1], 10);
+  });
+  const st = tdStats(fictif);
+  if (st.decided) {
+    p.textContent = st.winnerId === 'a' ? `Nous gagnons ${st.setsE1}-${st.setsE2}` : `Nous perdons ${st.setsE1}-${st.setsE2}`;
+    p.className = 'td-saisie-apercu td-saisie-apercu-ok';
+  } else {
+    p.textContent = 'Le score doit désigner un vainqueur (2 sets gagnants).';
+    p.className = 'td-saisie-apercu';
+  }
+}
+
+/** Ajoute (+) ou retire (−) un point dans une case ; − sur 0 ou vide la vide. */
+function tdChangerPoints(input, delta) {
+  const t = input.value.trim();
+  const courant = t === '' || isNaN(parseInt(t, 10)) ? null : parseInt(t, 10);
+  let suivant;
+  if (delta < 0) suivant = (courant === null || courant <= 0) ? null : courant - 1;
+  else suivant = Math.min(99, (courant === null ? 0 : courant) + 1);
+  input.value = suivant === null ? '' : String(suivant);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 function tdFormulaireScore(m, moi) {
   const cote = m.equipe1_id === moi ? 'e1' : 'e2';
   return `<details class="td-saisie-joueur" data-match="${m.id}" data-cote="${cote}">
@@ -400,9 +469,10 @@ function tdFormulaireScore(m, moi) {
     <p class="td-aide">Code du terrain ${m.terrain ?? ''} (affiché sur place), puis le score de chaque set, <strong>votre équipe d'abord</strong>. L'organisation valide ensuite le score.</p>
     <label class="td-label">Code du terrain <input type="text" class="td-code" maxlength="8" autocomplete="off" autocapitalize="characters" inputmode="text"></label>
     ${[1, 2, 3].map(n => `<div class="td-set-ligne"><span>Set ${n}</span>
-      <input type="number" min="0" max="99" inputmode="numeric" class="td-set" data-set="${n}" data-qui="nous" aria-label="Set ${n} — nous" placeholder="Nous">
-      <span>–</span>
-      <input type="number" min="0" max="99" inputmode="numeric" class="td-set" data-set="${n}" data-qui="eux" aria-label="Set ${n} — adversaires" placeholder="Eux"></div>`).join('')}
+      ${tdChampSet(n, 'nous', 'Nous', 'nous')}
+      <span class="td-tiret">–</span>
+      ${tdChampSet(n, 'eux', 'Eux', 'adversaires')}</div>`).join('')}
+    <p class="td-saisie-apercu" aria-live="polite"></p>
     <button type="button" class="btn btn-primary td-envoyer-score">Envoyer le score</button>
     <p class="td-aide td-saisie-message" role="status"></p>
   </details>`;
@@ -494,7 +564,8 @@ function tdRendrePoules() {
   const ouvertes = new Set([...zone.querySelectorAll('details[open]')].map(d => d.dataset.poule));
   const poules = [...new Set(tdEquipesVisibles().filter(e => e.tournoi_competition_id === comp.id && e.poule).map(e => e.poule))].sort((a, b) => a - b);
   const legende = poules.length ? '<p class="td-legende-poules"><span class="td-pastille td-pastille-qualifie"></span> 2 premiers : Principale &nbsp; <span class="td-pastille td-pastille-consolante"></span> autres : Consolante</p>' : '';
-  zone.innerHTML = legende + poules.map(p => {
+  const legendeClassement = poules.length ? '<p class="td-legende-classement">J : matchs joués · Pts : points (victoire 3, défaite 1) · Sets : différence de sets</p>' : '';
+  zone.innerHTML = legende + legendeClassement + poules.map(p => {
     const cl = tdClassement(comp.id, p);
     const matchs = td.matchs.filter(m => m.tournoi_competition_id === comp.id && m.poule === p && m.phase === 'poule').sort(tdOrdre);
     const faits = matchs.filter(m => tdStatut(m) === 'termine').length;
@@ -617,7 +688,12 @@ function tdBindUi() {
     try { await Notification.requestPermission(); } catch (e) { /* refusé */ }
     tdRendreSelectEquipe();
   });
+  document.addEventListener('input', (e) => {
+    if (e.target.classList && e.target.classList.contains('td-set')) tdMajApercuScore(e.target.closest('.td-saisie-joueur'));
+  });
   document.addEventListener('click', (e) => {
+    const pas = e.target.closest('.td-pas');
+    if (pas) { tdChangerPoints(pas.parentNode.querySelector('.td-set'), parseInt(pas.dataset.delta, 10)); return; }
     const f = e.target.closest('[data-filtre-mes]');
     if (f) { td.filtreMes = f.getAttribute('data-filtre-mes'); tdRendreMes(); return; }
     const p = e.target.closest('[data-comp-poules]');

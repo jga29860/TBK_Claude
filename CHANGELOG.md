@@ -1372,3 +1372,15 @@ Aucun script SQL à exécuter : aucune table ni colonne ajoutée, même enregist
 - Set 3 affiché seulement à 1 set partout (`majApercu`, vidé s'il redevient inutile) ; résultat annoncé en direct ; bouton « Enregistrer le score » fixe en bas, grisé tant que le score est invalide.
 - Confirmation dans une fenêtre en bas d'écran (`confirmerScore`) à la place de `confirm()` ; sur PC, `confirm()` est conservé.
 - `documentation.html` 6.7bis mise à jour. Version des fichiers : `?v=20261012k`.
+
+## Tournoi en direct : lisibilité et saisie du score sur téléphone
+
+Aucun script SQL à exécuter : aucune table ni colonne ajoutée, lecture seule inchangée, même fonction `proposer_score_match`. Inspiré de l'affichage mobile de Badzooka. Affichage PC inchangé.
+
+**`js/tournoi-direct.js` / `css/style.css`** (téléphone, ≤ 760 px, sauf mention) :
+- Mes matchs : la carte « Mon équipe » se réduit à une ligne une fois l'équipe choisie (`td-choix-compact`) ; carte d'état plus lisible (terrain en 2,1 rem, bande orange).
+- Textes secondaires portés à 0,78 rem au minimum (badges, « contre », infos de terrain, onglets, en-têtes du classement) ; terrains occupés avec bande orange, terrains libres plus lisibles.
+- Poules : ligne d'aide sous le titre (J, Pts : victoire 3 / défaite 1, Sets : différence de sets), masquée sur PC.
+- « Saisir notre score » : cases de 60 px avec boutons − / + de 44 px (`tdChampSet`, `tdChangerPoints`), résultat annoncé en direct (`tdMajApercuScore`). Sur PC, le formulaire garde son apparence.
+- Correctif : le formulaire de score (ouvert ou non, code et scores tapés) est conservé lors de l'actualisation automatique de 15 secondes (`tdMemoriserSaisie` / `tdRestaurerSaisie`), au lieu d'être vidé.
+- `documentation.html` 6.10bis mise à jour. Version des fichiers : `?v=20261012l`.
