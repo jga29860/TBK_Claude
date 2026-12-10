@@ -2208,6 +2208,60 @@ html.td-sombre .td-puce.actif{ color:#fff; }
 .ss-pas:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
 .ss-score-table .ss-input{ height:56px; }
 
+/* Saisie des scores sur téléphone : terrains en cartes, un set par carte avec − / + de part et d'autre,
+   résultat annoncé en direct, bouton fixe en bas, confirmation dans une fenêtre. Le PC reste inchangé. */
+.ss-tn, .ss-apercu, .ss-fond{ display:none; }
+@media (max-width: 760px){
+  /* Écran 1 : on touche le terrain (le champ « N° de terrain » est masqué) */
+  #ecranTerrains > h2, #ecranTerrains > .section-lead, .ss-terrain-form{ display:none; }
+  #ecranTerrains .admin-subheading{ margin-top:4px; }
+  .ss-terrain-card{ min-height:76px; gap:6px; padding:14px 14px 14px 18px; background: var(--white); border:1px solid var(--border); box-shadow: inset 5px 0 0 var(--c-paiement); }
+  .ss-terrain-num{ font-size:1.5rem; color: var(--c-alerte); }
+  .ss-terrain-comp{ font-size:0.85rem; }
+  .ss-terrain-equipes{ font-size:1.05rem; line-height:1.3; }
+  .ss-terrain-equipes em{ display:block; font-size:0.8rem; }
+  .ss-terrain-duree{ align-self:flex-start; padding:2px 10px; border-radius:99px; background: var(--c-fond-attente); color: var(--c-texte-attente); font-size:0.8rem; font-weight:800; }
+
+  /* Écran 2 : un set par carte */
+  #retourBtn{ min-height:44px; }
+  .ss-score-table, .ss-score-table tbody, .ss-score-table tr, .ss-score-table th, .ss-score-table td{ display:block; }
+  .ss-score-table{ max-width:none; margin:8px 0; }
+  .ss-score-table thead{ display:none; }
+  .ss-score-table tbody tr{ display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; margin-bottom:10px; padding:10px 10px 12px; background: var(--white); border:1px solid var(--border); border-radius:16px; }
+  .ss-score-table tbody tr.ss-set3-masque{ display:none; }
+  .ss-score-table tbody th{ grid-column:1 / -1; width:auto; padding:0; font-size:0.8rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color: var(--ink-soft); text-align:left; }
+  .ss-score-table tbody td{ padding:0; text-align:left; min-width:0; }
+  .ss-score-table tbody th .form-hint{ display:none; }
+  .ss-tn{ display:block; min-height:2.5em; margin-bottom:6px; font-size:0.85rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+  .ss-champ{ flex-direction:row; align-items:center; gap:2px; }
+  .ss-pas-ligne{ display:contents; }
+  .ss-pas-ligne .ss-pas:first-child{ order:0; }
+  .ss-pas-ligne .ss-pas:last-child{ order:2; }
+  .ss-champ .ss-input{ order:1; flex:1 1 0; min-width:0; max-width:none; width:auto; height:60px; padding:0; font-size:1.7rem; font-weight:800; text-align:center; border-width:2px; }
+  .ss-pas{ flex:0 0 44px; width:44px; height:48px; border-radius:12px; border-width:1.5px; }
+  .ss-champ .ss-input.ss-gagne{ border-color: var(--c-vert-statut); background: var(--c-fond-valide); }
+
+  .ss-apercu{ display:block; margin:0 0 10px; padding:12px 14px; border-radius:14px; font-weight:700; background: var(--c-filet); color: var(--ink); }
+  .ss-apercu-ok{ background: var(--c-fond-valide); color: var(--c-vert-statut); }
+  .ss-apercu-erreur{ background: var(--c-fond-terrain-occupe); color: var(--c-rouge-brique); }
+  .ss-actions{ position:sticky; bottom:0; z-index:20; flex-wrap:nowrap; gap:10px; margin:0 -3vw; padding:10px 3vw calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top:1px solid var(--border); }
+  .ss-actions .btn{ flex:1 1 0; min-height:52px; margin:0; font-size:1rem; font-weight:800; }
+  .ss-actions #annulerBtn{ flex:0 0 36%; }
+  .ss-actions .btn:disabled{ background: var(--c-desactive); color: var(--c-desactive-texte); border-color: var(--c-desactive); cursor:not-allowed; }
+
+  /* Fenêtre de confirmation */
+  .ss-fond{ position:fixed; inset:0; z-index:200; align-items:flex-end; background:rgba(0,0,0,0.5); }
+  .ss-fond:not([hidden]){ display:flex; }
+  .ss-feuille{ width:100%; padding:10px 16px calc(18px + env(safe-area-inset-bottom)); border-radius:22px 22px 0 0; background: var(--white); color: var(--ink); }
+  .ss-poignee{ width:44px; height:5px; margin:0 auto 10px; border-radius:99px; background: var(--border); }
+  .ss-feuille h3{ margin:0 0 6px; font-size:1.1rem; }
+  .ss-feuille-gagnant{ margin:0; font-size:1.3rem; font-weight:800; line-height:1.25; overflow-wrap:anywhere; }
+  .ss-feuille-gagnant span{ font-weight:600; color: var(--ink-soft); font-size:1rem; }
+  .ss-feuille-resume{ margin:6px 0 14px; color: var(--ink-soft); font-weight:600; }
+  .ss-feuille-actions{ display:grid; grid-template-columns:1fr 1.4fr; gap:10px; }
+  .ss-feuille-actions .btn{ min-height:52px; margin:0; font-weight:800; }
+}
+
 /* Mode test des tournois (tournois.html) */
 .form-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; font-weight:600; cursor:pointer; }
 .form-check input[type="checkbox"]{ width:20px; height:20px; margin-top:2px; flex-shrink:0; }

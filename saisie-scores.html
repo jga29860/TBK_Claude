@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saisie des scores — TBK</title>
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
-<script src="js/theme-init.js?v=20261012j"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012j">
+<script src="js/theme-init.js?v=20261012k"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012k">
 </head>
 <body>
 
@@ -79,22 +79,23 @@
           <tbody>
             <tr>
               <th scope="row">Set 1</th>
-              <td><input type="number" class="score-input ss-input" id="s1e1" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 1, équipe 1"></td>
-              <td><input type="number" class="score-input ss-input" id="s1e2" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 1, équipe 2"></td>
+              <td><span class="ss-tn" data-eq="1"></span><input type="number" class="score-input ss-input" id="s1e1" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 1, équipe 1"></td>
+              <td><span class="ss-tn" data-eq="2"></span><input type="number" class="score-input ss-input" id="s1e2" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 1, équipe 2"></td>
             </tr>
             <tr>
               <th scope="row">Set 2</th>
-              <td><input type="number" class="score-input ss-input" id="s2e1" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 2, équipe 1"></td>
-              <td><input type="number" class="score-input ss-input" id="s2e2" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 2, équipe 2"></td>
+              <td><span class="ss-tn" data-eq="1"></span><input type="number" class="score-input ss-input" id="s2e1" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 2, équipe 1"></td>
+              <td><span class="ss-tn" data-eq="2"></span><input type="number" class="score-input ss-input" id="s2e2" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 2, équipe 2"></td>
             </tr>
-            <tr>
+            <tr id="ligneSet3">
               <th scope="row">Set 3 <span class="form-hint">(si 1 set partout)</span></th>
-              <td><input type="number" class="score-input ss-input" id="s3e1" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 3, équipe 1"></td>
-              <td><input type="number" class="score-input ss-input" id="s3e2" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 3, équipe 2"></td>
+              <td><span class="ss-tn" data-eq="1"></span><input type="number" class="score-input ss-input" id="s3e1" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 3, équipe 1"></td>
+              <td><span class="ss-tn" data-eq="2"></span><input type="number" class="score-input ss-input" id="s3e2" inputmode="numeric" min="0" max="99" step="1" aria-label="Set 3, équipe 2"></td>
             </tr>
           </tbody>
         </table>
 
+        <p class="ss-apercu" id="scoreApercu" aria-live="polite"></p>
         <p class="form-hint" id="scoreMessage" role="alert" hidden></p>
         <div class="ss-actions">
           <button type="submit" class="btn btn-primary" id="enregistrerBtn">Enregistrer le score</button>
@@ -106,6 +107,11 @@
   </div>
 </main>
 
+<!-- Confirmation du score (téléphone uniquement ; sur PC : confirmation du navigateur) -->
+<div class="ss-fond" id="ssFond" hidden>
+  <div class="ss-feuille" id="ssFeuille" role="dialog" aria-modal="true" aria-labelledby="ssFeuilleTitre"></div>
+</div>
+
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <span>TBK — Club de Badminton &amp; Tennis de Table de Kersaint-Plabennec</span>
@@ -114,12 +120,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012j"></script>
-<script src="js/tableaux-mobile.js?v=20261012j"></script>
-<script src="js/supabase-config.js?v=20261012j"></script>
-<script src="js/auth.js?v=20261012j"></script>
-<script src="js/theme.js?v=20261012j"></script>
-<script src="js/main.js?v=20261012j"></script>
-<script src="js/saisie-scores.js?v=20261012j"></script>
+<script src="js/menu-mobile.js?v=20261012k"></script>
+<script src="js/tableaux-mobile.js?v=20261012k"></script>
+<script src="js/supabase-config.js?v=20261012k"></script>
+<script src="js/auth.js?v=20261012k"></script>
+<script src="js/theme.js?v=20261012k"></script>
+<script src="js/main.js?v=20261012k"></script>
+<script src="js/saisie-scores.js?v=20261012k"></script>
 </body>
 </html>

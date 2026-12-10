@@ -226,11 +226,98 @@ function ouvrirMatch(m) {
   document.getElementById('scoreSousTitre').textContent = descriptionMatch(m);
   document.getElementById('nomEquipe1').textContent = equipeLabel(m.equipe1_id);
   document.getElementById('nomEquipe2').textContent = equipeLabel(m.equipe2_id);
+  // Téléphone : le nom de l'équipe est répété au-dessus de chaque score
+  document.querySelectorAll('.ss-tn').forEach(el => {
+    el.textContent = equipeLabel(el.getAttribute('data-eq') === '1' ? m.equipe1_id : m.equipe2_id);
+  });
 
   ['s1e1', 's1e2', 's2e1', 's2e2', 's3e1', 's3e2'].forEach(id => { document.getElementById(id).value = ''; });
   afficherMessageScore('');
   document.getElementById('enregistrerBtn').disabled = false;
-  document.getElementById('s1e1').focus();
+  majApercu();
+  if (!estTelephone()) document.getElementById('s1e1').focus();
+}
+
+// ------------------------------------------------------------
+// Téléphone (≤ 760 px) : set 3 affiché seulement à 1 set partout,
+// résultat annoncé en direct, bouton grisé tant que le score est invalide,
+// récapitulatif dans une fenêtre à la place de la confirmation du navigateur.
+// Sur PC, rien ne change (les éléments concernés sont masqués par le CSS).
+// ------------------------------------------------------------
+
+function estTelephone() {
+  return window.matchMedia('(max-width: 760px)').matches;
+}
+
+function majApercu() {
+  if (!document.getElementById('scoreApercu')) return;
+  const saisie = lireSaisie();
+  const sets = saisie.map(p => [lireNombre(p[0]), lireNombre(p[1])]);
+  const complet = i => sets[i][0] !== null && sets[i][1] !== null && !Number.isNaN(sets[i][0]) && !Number.isNaN(sets[i][1]);
+  const gagne = i => (sets[i][0] > sets[i][1] ? 1 : (sets[i][1] > sets[i][0] ? 2 : 0));
+
+  // Set 3 : visible seulement quand chaque équipe a gagné un set
+  const unPartout = complet(0) && complet(1) && gagne(0) && gagne(1) && gagne(0) !== gagne(1);
+  const ligne3 = document.getElementById('ligneSet3');
+  if (ligne3) {
+    if (estTelephone() && !unPartout && (saisie[2][0] !== '' || saisie[2][1] !== '')) {
+      document.getElementById('s3e1').value = '';
+      document.getElementById('s3e2').value = '';
+      saisie[2] = ['', ''];
+    }
+    ligne3.classList.toggle('ss-set3-masque', !unPartout);
+  }
+
+  // Score le plus haut de chaque set mis en valeur
+  [1, 2, 3].forEach(n => {
+    const a = document.getElementById(`s${n}e1`), b = document.getElementById(`s${n}e2`);
+    const va = lireNombre(a.value), vb = lireNombre(b.value);
+    const ok = va !== null && vb !== null && !Number.isNaN(va) && !Number.isNaN(vb);
+    a.classList.toggle('ss-gagne', ok && va > vb);
+    b.classList.toggle('ss-gagne', ok && vb > va);
+  });
+
+  const analyse = analyserScore(saisie);
+  const apercu = document.getElementById('scoreApercu');
+  const rienSaisi = saisie.every(p => p[0] === '' && p[1] === '');
+  if (analyse.ok && matchOuvert) {
+    const nom = equipeLabel(analyse.gagnant === 1 ? matchOuvert.equipe1_id : matchOuvert.equipe2_id);
+    const g1 = analyse.sets.filter(s => s[0] !== null && s[0] > s[1]).length;
+    const g2 = analyse.sets.filter(s => s[0] !== null && s[1] > s[0]).length;
+    apercu.textContent = `${nom} gagne ${Math.max(g1, g2)}-${Math.min(g1, g2)}`;
+    apercu.className = 'ss-apercu ss-apercu-ok';
+  } else {
+    apercu.textContent = rienSaisi ? 'Saisissez le score de chaque set.' : analyse.erreur || '';
+    apercu.className = 'ss-apercu' + (rienSaisi ? '' : ' ss-apercu-erreur');
+  }
+  document.getElementById('enregistrerBtn').disabled = estTelephone() && !analyse.ok;
+}
+
+/** Confirmation avant enregistrement : fenêtre sur téléphone, confirm() sur PC. */
+function confirmerScore(m, resume, nomGagnant) {
+  if (!estTelephone()) {
+    return Promise.resolve(confirm(`Terrain ${m.terrain} : ${resume}\nVainqueur : ${nomGagnant}\n\nEnregistrer ce score ?`));
+  }
+  return new Promise(resolve => {
+    const fond = document.getElementById('ssFond');
+    const feuille = document.getElementById('ssFeuille');
+    feuille.innerHTML = `
+      <div class="ss-poignee"></div>
+      <h3 id="ssFeuilleTitre">Confirmer le score</h3>
+      <p class="ss-feuille-gagnant">${escapeHtml(nomGagnant)} <span>gagne</span></p>
+      <p class="ss-feuille-resume">Terrain ${escapeHtml(m.terrain)} · ${escapeHtml(resume)}</p>
+      <div class="ss-feuille-actions">
+        <button type="button" class="btn btn-ghost" data-rep="non">Corriger</button>
+        <button type="button" class="btn btn-primary" data-rep="oui">Confirmer</button>
+      </div>`;
+    const fermer = rep => { fond.hidden = true; document.removeEventListener('keydown', surTouche); resolve(rep); };
+    const surTouche = e => { if (e.key === 'Escape') fermer(false); };
+    feuille.querySelectorAll('[data-rep]').forEach(b => b.addEventListener('click', () => fermer(b.getAttribute('data-rep') === 'oui')));
+    fond.onclick = e => { if (e.target === fond) fermer(false); };
+    document.addEventListener('keydown', surTouche);
+    fond.hidden = false;
+    feuille.querySelector('[data-rep="oui"]').focus();
+  });
 }
 
 function afficherMessageScore(texte) {
@@ -255,7 +342,7 @@ async function enregistrerScore(evt) {
   const m = matchOuvert;
   const nomGagnant = equipeLabel(analyse.gagnant === 1 ? m.equipe1_id : m.equipe2_id);
   const resume = analyse.sets.filter(s => s[0] !== null).map(s => `${s[0]}-${s[1]}`).join(' / ');
-  if (!confirm(`Terrain ${m.terrain} : ${resume}\nVainqueur : ${nomGagnant}\n\nEnregistrer ce score ?`)) return;
+  if (!(await confirmerScore(m, resume, nomGagnant))) return;
 
   const bouton = document.getElementById('enregistrerBtn');
   bouton.disabled = true;
@@ -364,6 +451,8 @@ async function initPage() {
   mainPanel.hidden = false;
 
   ajouterBoutonsPas();
+  document.getElementById('scoreForm').addEventListener('input', majApercu);
+  window.addEventListener('resize', () => { if (matchOuvert) majApercu(); });
   document.getElementById('terrainForm').addEventListener('submit', validerChoixTerrain);
   document.getElementById('scoreForm').addEventListener('submit', enregistrerScore);
   document.getElementById('annulerBtn').addEventListener('click', annulerSaisie);

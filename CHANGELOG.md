@@ -1361,3 +1361,14 @@ Aucun script SQL à exécuter : aucune table ni colonne ajoutée, mêmes champs 
 - Mode sombre au choix (`html.td-sombre`, mémoire `tbk_td_sombre` partagée avec Tournoi en direct, appliqué seulement sur téléphone), couleurs reprises des variables CSS existantes.
 - Mesures (15 équipes, 375 px) : 3,6 écrans au lieu de 5,4 ; 126 px par équipe de 2 joueurs au lieu de 206 ; nom de 109 px au lieu de 50 ; boutons de 68 × 44 px avec texte au lieu de 33 × 42 en icône seule.
 - `documentation.html` 6.4 mise à jour. Version des fichiers : `?v=20261012j`.
+
+## Saisie des scores : nouvel affichage sur téléphone
+
+Aucun script SQL à exécuter : aucune table ni colonne ajoutée, même enregistrement qu'avant (scores, `heure_fin`, vainqueur au tour suivant). Inspiré de l'affichage mobile de Badzooka. L'affichage PC est inchangé ; confirmation du navigateur conservée sur PC.
+
+**`saisie-scores.html` / `js/saisie-scores.js` / `css/style.css`** (téléphone, ≤ 760 px uniquement) :
+- Liste des terrains en cartes à toucher (champ « N° de terrain » masqué), bande orange et durée en pastille.
+- Un set par carte : nom des deux équipes au-dessus de leur score, boutons − / + de part et d'autre d'une case de 60 px, score le plus haut du set en vert.
+- Set 3 affiché seulement à 1 set partout (`majApercu`, vidé s'il redevient inutile) ; résultat annoncé en direct ; bouton « Enregistrer le score » fixe en bas, grisé tant que le score est invalide.
+- Confirmation dans une fenêtre en bas d'écran (`confirmerScore`) à la place de `confirm()` ; sur PC, `confirm()` est conservé.
+- `documentation.html` 6.7bis mise à jour. Version des fichiers : `?v=20261012k`.
