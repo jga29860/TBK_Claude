@@ -198,7 +198,7 @@ function swRendre() {
 function swTexteAide(tour, restants, nbPresents, nbR, editable) {
   if (!tour) {
     return editable
-      ? (nbPresents >= 2 ? `${nbPresents} joueur${nbPresents > 1 ? 's' : ''} présent${nbPresents > 1 ? 's' : ''} : ${Math.floor(nbPresents / 2)} match${Math.floor(nbPresents / 2) > 1 ? 's' : ''} par ronde${nbPresents % 2 ? ', 1 exempt' : ''}. La ronde 1 est tirée au sort.` : 'Ajoutez au moins 2 participants présents pour générer la ronde 1.')
+      ? (nbPresents >= 2 ? `${nbPresents} ${sdEnDouble(sd.tournoi) ? 'équipe' : 'joueur'}${nbPresents > 1 ? 's' : ''} présent${nbPresents > 1 ? 's' : ''} : ${Math.floor(nbPresents / 2)} match${Math.floor(nbPresents / 2) > 1 ? 's' : ''} par ronde${nbPresents % 2 ? ', 1 exempt' : ''}. La ronde 1 est tirée au sort.` : 'Ajoutez au moins 2 participants présents pour générer la ronde 1.')
       : 'La première ronde n\'a pas encore été tirée.';
   }
   if (restants) return `${restants} match${restants > 1 ? 's' : ''} à jouer dans cette ronde.`;
@@ -212,9 +212,9 @@ function swHtmlParticipants(editable, presents) {
   const liste = [...actifs, ...retires].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   return `<section class="admin-section" data-onglet="participants">
     <h2>Participants <span class="count-badge">(${presents.length} présent${presents.length > 1 ? 's' : ''} / ${actifs.length})</span></h2>
-    <p class="form-hint">Prénom uniquement. Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »). Un participant ajouté en cours de tournoi joue dès la ronde suivante ; décochez « Présent » pour une pause (il n'est plus apparié). Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
+    <p class="form-hint">${sdEnDouble(sd.tournoi) ? 'Équipes fixes de 2 joueurs : saisissez chaque équipe sous la forme « Julien / Marc » (plusieurs équipes séparées par des virgules ou des retours à la ligne). Chaque équipe joue ses matchs en double. ' : 'Prénom uniquement. '}Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »). Un participant ajouté en cours de tournoi joue dès la ronde suivante ; décochez « Présent » pour une pause (il n'est plus apparié). Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
     ${editable ? `<div class="tp-ajout">
-      <input type="text" class="sw-ajout-texte" placeholder="Prénom(s), séparés par des virgules" aria-label="Prénoms à ajouter" autocomplete="off">
+      <input type="text" class="sw-ajout-texte" placeholder="${sdEnDouble(sd.tournoi) ? 'Équipe(s) : Julien / Marc, Léa / Anne' : 'Prénom(s), séparés par des virgules'}" aria-label="Prénoms à ajouter" autocomplete="off">
       <button type="button" class="btn btn-ghost btn-small" data-sw-ajouter="1">Ajouter</button>
     </div>` : ''}
     <ul class="tp-participants sw-participants">
@@ -238,7 +238,7 @@ function swHtmlClassement(moi, definitif) {
     <h2>Classement</h2>
     <div class="table-wrap">
       <table class="schedule tp-classement">
-        <thead><tr><th>#</th><th>Joueur</th><th title="Points : 1 par victoire (exempt compris)">Pts</th><th title="Matchs joués">J</th><th title="Victoires">V</th><th title="Défaites">D</th><th title="Buchholz : somme des points des adversaires rencontrés">Buch.</th><th title="Différence de points">Diff.</th></tr></thead>
+        <thead><tr><th>#</th><th>${sdEnDouble(sd.tournoi) ? 'Équipe' : 'Joueur'}</th><th title="Points : 1 par victoire (exempt compris)">Pts</th><th title="Matchs joués">J</th><th title="Victoires">V</th><th title="Défaites">D</th><th title="Buchholz : somme des points des adversaires rencontrés">Buch.</th><th title="Différence de points">Diff.</th></tr></thead>
         <tbody>${lignes.length ? lignes.map((l, i) => {
           const c = `${l.points}|${l.buchholz}|${l.diff}|${l.pour}`;
           const rang = c === cle ? rangPrec : i + 1;
@@ -301,7 +301,7 @@ async function swAjouter() {
   const { error } = await sbClient.from('salade_joueurs').insert(nouveaux);
   if (error) { swHint('Erreur : ' + error.message, 'swHintParticipants'); return; }
   await chargerDonnees(); renderTout();
-  swHint(`${nouveaux.length} participant${nouveaux.length > 1 ? 's' : ''} ajouté${nouveaux.length > 1 ? 's' : ''}${doublons.length ? ` (déjà inscrits, ignorés : ${doublons.join(', ')})` : ''}.`, 'swHintParticipants');
+  swHint(`${nouveaux.length} ${sdMotParticipant(sd.tournoi, nouveaux.length > 1)} ajouté${nouveaux.length > 1 ? 's' : ''}${doublons.length ? ` (déjà inscrits, ignorés : ${doublons.join(', ')})` : ''}.`, 'swHintParticipants');
 }
 
 async function swPresence(id, present) {
@@ -323,7 +323,7 @@ async function swTirer(numero) {
       .insert({ tournoi_id: sd.tournoi.id, numero, repos: tirage.exempt ? [tirage.exempt] : [] }).select().single();
     if (error) throw error;
     const lignes = tirage.paires.map(([a, b], i) => ({
-      tournoi_id: sd.tournoi.id, tour_id: tour.id, ronde: numero, terrain: i + 1, simple: true,
+      tournoi_id: sd.tournoi.id, tour_id: tour.id, ronde: numero, terrain: i + 1, simple: !sdEnDouble(sd.tournoi),
       joueur_a1: a, joueur_a2: null, joueur_b1: b, joueur_b2: null
     }));
     const r = await sbClient.from('salade_matchs').insert(lignes);
