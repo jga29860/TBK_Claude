@@ -1439,3 +1439,13 @@ Aucun script SQL à exécuter. Aucune donnée ni règle modifiée : seuls l'affi
 - Formulaire « Nouveau tournoi » : champ « Matchs en » (Simple / Double) pour la ronde italienne et la ronde suisse ; fixé à la création.
 - En double, chaque participant est une équipe fixe de 2 joueurs saisie « Julien / Marc » ; moteur d'appariement et de classement inchangés ; vocabulaire adapté (équipes, colonne « Équipe », bandeau « matchs en double (équipes fixes) ») ; matchs enregistrés avec `simple = false`.
 - Message d'aide vers le script SQL si la colonne manque. `documentation.html` 6.11ter mise à jour. Version des fichiers : `?v=20261012q`.
+
+## Section Tournoi : pages Tournois, Inscriptions, Courses, Bénévoles et inscription publique sur téléphone (style Badzooka)
+
+Aucun script SQL à exécuter. Affichage mobile uniquement (≤ 760 px) ; aucune donnée ni règle modifiée ; PC inchangé.
+
+**`css/style.css`** (bloc `body.tm-page`), **`js/tournoi-mobile.js`** (nouveau), **`js/tournoi-inscriptions.js`**, `tournois.html`, `tournoi-inscriptions.html`, `courses.html`, `tournoi-benevoles.html`, `tournoi-inscription-publique.html` :
+- Cartes arrondies à bande de couleur (poules, demandes en attente / refusées, joueurs sans partenaire, achats, postes), boutons de 44 px, champs de 48 px.
+- Inscriptions : tuiles chiffrées + barre de remplissage (`--tm-p`), formulaire « Nouvelle inscription » replié sous un bandeau (`tournoi-mobile.js`, s'ouvre avec « Modifier »), classe `demandes-block--attente|refusee`.
+- Courses : carte par achat ; Bénévoles : postes en cartes, inscrits en pastilles ; formulaires de gestion repliés (`data-repliable-mobile`, `sections-repliables.js` ajouté aux deux pages).
+- `documentation.html` 6.10ter. Version des fichiers : `?v=20261012r`.

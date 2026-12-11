@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012q"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012q">
+<script src="js/theme-init.js?v=20261012r"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012r">
 </head>
 <body>
 
@@ -469,6 +469,15 @@
         <li><strong>Fil de discussion</strong> propre au tournoi, ouvert lui aussi sans connexion en lecture et en écriture (avec un champ "Votre nom" facultatif pour les visiteurs anonymes) : messages, réponses indentées, pièces jointes. Les réactions (👍 👎 ❤️) restent réservées aux comptes connectés, une identité stable étant nécessaire pour appliquer la règle "une seule réaction par personne".</li>
       </ul>
     
+      <h3 class="admin-subheading">6.10ter Pages Tournoi sur téléphone (style Badzooka)</h3>
+      <p>Les pages <strong>Tournois, Inscriptions tournoi, Courses du tournoi, Bénévoles</strong> et le <strong>formulaire d'inscription public</strong> adoptent sur téléphone (écran ≤ 760 px) le même style que les autres pages Tournoi : cartes arrondies à <strong>bande de couleur</strong> (vert = en règle / validée, orange = en attente ou complet, rouge = refusée), boutons de 44 px, champs de 48 px. Rien ne change sur PC.</p>
+      <ul>
+        <li><strong>Inscriptions tournoi</strong> : tuiles « Équipes inscrites / Places prévues » avec une barre de remplissage ; le formulaire « Nouvelle inscription » est replié sous un bandeau vert (on le touche pour l'ouvrir ; il s'ouvre aussi tout seul avec « Modifier ») ; les équipes sont en cartes repliables regroupées par poule, demandes en attente, demandes refusées et joueurs sans partenaire.</li>
+        <li><strong>Tournois</strong> : liste des tournois en cartes repliables (statut, cotisation, terrains, dates), actions en boutons larges.</li>
+        <li><strong>Courses du tournoi</strong> : une carte par achat (libellé, quantité, prix, sous-total en évidence), total en bandeau ; le formulaire d'ajout est replié.</li>
+        <li><strong>Bénévoles</strong> : une carte par poste avec pastille de places (orange quand le poste est complet), bénévoles inscrits en pastilles, boutons « M'inscrire » / « Ajouter un bénévole » pleine largeur ; la gestion des postes est repliée.</li>
+      </ul>
+
       <h3 class="admin-subheading">6.10bis Tournoi en direct (tournoi-direct.html) et planning sur téléphone</h3>
       <p>Une page pensée pour le téléphone, <strong>ouverte à tous sans connexion</strong>, regroupe tout ce qu'un joueur cherche le jour du tournoi. Elle ne modifie ni les règles du tournoi ni les pages PC : elle lit les mêmes données (équipes, matchs) et applique exactement le même classement que Phase Poule. Accès : QR code affiché en bas de l'onglet « En direct » (à imprimer), dans la fenêtre « Joueurs » du planning sur téléphone, ou menu Tournoi → « Tournoi en direct (joueurs) ».</p>
       <ul>
@@ -898,12 +907,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012q"></script>
-<script src="js/tableaux-mobile.js?v=20261012q"></script>
-<script src="js/supabase-config.js?v=20261012q"></script>
-<script src="js/auth.js?v=20261012q"></script>
-<script src="js/theme.js?v=20261012q"></script>
-<script src="js/main.js?v=20261012q"></script>
-<script src="js/documentation.js?v=20261012q"></script>
+<script src="js/menu-mobile.js?v=20261012r"></script>
+<script src="js/tableaux-mobile.js?v=20261012r"></script>
+<script src="js/supabase-config.js?v=20261012r"></script>
+<script src="js/auth.js?v=20261012r"></script>
+<script src="js/theme.js?v=20261012r"></script>
+<script src="js/main.js?v=20261012r"></script>
+<script src="js/documentation.js?v=20261012r"></script>
 </body>
 </html>
