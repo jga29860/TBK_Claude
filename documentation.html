@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012r"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012r">
+<script src="js/theme-init.js?v=20261012s"></script>
+<script src="js/theme-mobile.js?v=20261012s" defer></script>
+<link rel="stylesheet" href="css/style.css?v=20261012s">
 </head>
 <body>
 
@@ -526,6 +527,14 @@
 
     <!-- ===== 7. ADMINISTRATION ===== -->
     <section class="admin-section" id="administration">
+      <h3 class="admin-subheading">6.12 Réglages d'affichage sur téléphone (mode nuit, taille du texte) — toutes les pages</h3>
+      <p>Sur téléphone (écran ≤ 760 px), <strong>toutes les pages du site</strong> reprennent le style de « Tournoi en direct » et offrent un bouton rond vert <strong>« Aa »</strong>, en bas à droite, qui ouvre le panneau « Affichage » :</p>
+      <ul>
+        <li><strong>Thème Jour / Nuit</strong> : le mode nuit passe le fond en noir-vert foncé, les textes en blanc cassé et garde le vert pour les titres, liens et boutons. C'est le même réglage que le bouton 🌙 de Tournoi en direct, de Tournoi TBK et d'Émargement (ces boutons restent synchronisés).</li>
+        <li><strong>Taille du texte</strong> : A− / A+ sur 5 niveaux (Petite 90 %, Normale, Grande 112 %, Très grande 125 %, Maximale 140 %). Tous les textes et espacements du site suivent.</li>
+        <li><strong>Rétablir l'affichage par défaut</strong> remet jour et taille normale.</li>
+      </ul>
+      <p>Les choix sont <strong>mémorisés sur l'appareil</strong> (navigateur), appliqués avant l'affichage de chaque page, et propres à chaque téléphone ; ils n'ont aucun effet sur PC, où le bouton n'apparaît pas. Le bouton se masque quand le clavier est ouvert. Fichiers : <code>js/theme-init.js</code> (application des réglages), <code>js/theme-mobile.js</code> (bouton et panneau), bloc « Affichage mobile » de <code>css/style.css</code>. Limite : les couleurs personnalisées choisies dans « Apparence du site » sont remplacées par la palette nuit tant que le mode nuit est actif.</p>
       <h2>7. Administration du site (admin.html)</h2>
       <p>Réservée aux comptes ayant le droit "administration".</p>
       <ul>
@@ -907,12 +916,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012r"></script>
-<script src="js/tableaux-mobile.js?v=20261012r"></script>
-<script src="js/supabase-config.js?v=20261012r"></script>
-<script src="js/auth.js?v=20261012r"></script>
-<script src="js/theme.js?v=20261012r"></script>
-<script src="js/main.js?v=20261012r"></script>
-<script src="js/documentation.js?v=20261012r"></script>
+<script src="js/menu-mobile.js?v=20261012s"></script>
+<script src="js/tableaux-mobile.js?v=20261012s"></script>
+<script src="js/supabase-config.js?v=20261012s"></script>
+<script src="js/auth.js?v=20261012s"></script>
+<script src="js/theme.js?v=20261012s"></script>
+<script src="js/main.js?v=20261012s"></script>
+<script src="js/documentation.js?v=20261012s"></script>
 </body>
 </html>

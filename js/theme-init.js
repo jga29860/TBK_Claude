@@ -58,6 +58,56 @@
 
   window.tbkTheme = { appliquer, appliquerCouleurs, appliquerLogo, lireCache, ecrireCache, couleurValide, logoValide };
 
+  // ----------------------------------------------------------
+  // Préférences d'affichage sur téléphone (mode nuit, taille des
+  // textes) : mémorisées sur l'appareil, appliquées avant l'affichage
+  // de toutes les pages. Le mode nuit reprend celui de « Tournoi en
+  // direct » (même mémoire tbk_td_sombre). Aucun effet sur PC.
+  // ----------------------------------------------------------
+  const CLE_SOMBRE = 'tbk_td_sombre';
+  const CLE_TAILLE = 'tbk_taille';
+  const TAILLE_MIN = -1, TAILLE_MAX = 3;
+  const mobile = window.matchMedia ? window.matchMedia('(max-width: 760px)') : { matches: false };
+  let sombreParNous = false;
+
+  function lireMemoire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+  function ecrireMemoire(cle, valeur) { try { localStorage.setItem(cle, valeur); } catch (e) { /* sans mémoire */ } }
+  function tailleMemorisee() {
+    const n = parseInt(lireMemoire(CLE_TAILLE), 10);
+    return isNaN(n) ? 0 : Math.max(TAILLE_MIN, Math.min(TAILLE_MAX, n));
+  }
+  function appliquerAffichage() {
+    const html = document.documentElement;
+    if (mobile.matches) {
+      if (lireMemoire(CLE_SOMBRE) === '1') { if (!html.classList.contains('td-sombre')) sombreParNous = true; html.classList.add('td-sombre'); }
+      else if (sombreParNous) html.classList.remove('td-sombre');
+      const t = tailleMemorisee();
+      if (t) html.setAttribute('data-tm-taille', String(t)); else html.removeAttribute('data-tm-taille');
+    } else {
+      html.removeAttribute('data-tm-taille');
+      if (sombreParNous) { html.classList.remove('td-sombre'); sombreParNous = false; }
+    }
+    document.dispatchEvent(new CustomEvent('tbk-affichage'));
+  }
+  window.tbkAffichage = {
+    mobile: () => mobile.matches,
+    sombre: () => document.documentElement.classList.contains('td-sombre'),
+    taille: tailleMemorisee,
+    tailleMin: TAILLE_MIN, tailleMax: TAILLE_MAX,
+    basculerSombre() {
+      const sombre = document.documentElement.classList.toggle('td-sombre');
+      sombreParNous = false;
+      ecrireMemoire(CLE_SOMBRE, sombre ? '1' : '0');
+      document.dispatchEvent(new CustomEvent('tbk-affichage'));
+    },
+    changerTaille(pas) {
+      ecrireMemoire(CLE_TAILLE, String(Math.max(TAILLE_MIN, Math.min(TAILLE_MAX, tailleMemorisee() + pas))));
+      appliquerAffichage();
+    },
+    reinitialiser() { ecrireMemoire(CLE_TAILLE, '0'); ecrireMemoire(CLE_SOMBRE, '0'); document.documentElement.classList.remove('td-sombre'); appliquerAffichage(); }
+  };
+  appliquerAffichage();
+  if (mobile.addEventListener) mobile.addEventListener('change', appliquerAffichage);
   const enCache = lireCache();
   if (enCache) appliquer(enCache);
 })();
