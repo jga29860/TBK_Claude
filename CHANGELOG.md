@@ -1396,3 +1396,14 @@ Aucun script SQL à exécuter : aucune table ni colonne ajoutée. Inspiré de l'
 - Bandeau du haut allégé : « Générer / régénérer tout le planning » rangé dans la partie dépliable (libellé du bouton de pliage complété), filtres sur 3 colonnes, marges réduites.
 - Cibles tactiles de 44 px et textes de 0,75 rem au minimum (réglages, terrains, top 5, QR, filtres).
 - `documentation.html` 6.10bis mise à jour. Version des fichiers : `?v=20261012m`.
+
+## Phase Poule et Phase finale : affichage sur téléphone (et correctif de régression)
+
+Aucun script SQL à exécuter : aucune table ni colonne ajoutée, lecture seule inchangée. Inspiré de l'affichage mobile de Badzooka (mêmes classes `td-*` que Tournoi en direct). Affichage PC inchangé.
+
+**Correctif** : la règle CSS d'émargement mobile (`#competitionsContainer{ display:none }` à ≤ 760 px, ajoutée avec le nouvel émargement) n'était pas limitée à la page Émargement et masquait **toute la liste** des pages Phase Poule et Phase finale sur téléphone. Elle est maintenant limitée à `#emargementContent > #competitionsContainer`.
+
+**`js/poules.js` / `js/phase-finale.js` / `poules.html` / `css/style.css`** (téléphone, ≤ 760 px) :
+- Poules : pastilles de compétition et de poule (`renderPuces`, pilotent les listes déroulantes existantes) ; carte par poule avec avancement, classement toujours visible (J, Pts, Sets, +/−, repère Principale / Consolante) et légende ; matchs de la poule en cartes (`renderPouleMobile`).
+- Phase finale : un tour à la fois choisi par pastilles, positionné sur le tour en cours, matchs en cartes (`renderBracketMobile`) ; le tour choisi survit à l'actualisation automatique de 20 s ; le tableau avec traits de connexion reste réservé au PC.
+- `documentation.html` 6.6 et 6.9 mises à jour. Version des fichiers : `?v=20261012n`.

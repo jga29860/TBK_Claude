@@ -2270,6 +2270,26 @@ html.td-sombre .td-puce.actif{ color:#fff; }
    statut en couleur, « Lancer » visible), bandeau du haut allégé, cibles tactiles de 44 px.
    Mêmes teintes d'état que Tournoi en direct. Le PC reste inchangé. */
 .cell-nom-resume{ display:none; }
+/* Phase Poule et Phase finale sur téléphone (js/poules.js, js/phase-finale.js) : blocs .pfm, jamais affichés sur PC */
+.pfm{ display:none; }
+@media (max-width: 760px){
+  .pfm{ display:block; }
+  .pfm[hidden], .pfm-tour[hidden]{ display:none; }
+  #filtersSection{ display:none; }
+  .pf-section{ padding:0; border:0; background:none; box-shadow:none; }
+  .pf-section > h2{ font-size:1.15rem; margin:18px 0 8px; }
+  .pf-bloc{ padding:0; border:0; background:none; margin:0 0 4px; }
+  .pf-bloc > .poule-block-title, .pf-bloc > .table-wrap, .pf-bloc > .form-actions, .pf-bloc > .matchs-panel, .pf-bloc > .bracket-rounds{ display:none; }
+  .pf-bloc.pf-garde-titre > .poule-block-title{ display:block; margin:12px 0 8px; font-size:1rem; color: var(--ink-soft); }
+  .pf-section .pfm.td-carte{ margin-bottom:12px; }
+  .pfm .td-puces{ margin-bottom:0; }
+  .pfm-legende{ display:block; margin:8px 0 0; }
+  .pfm .td-classement{ font-size:0.9rem; }
+  .pfm .td-classement th:nth-child(n+3), .pfm .td-classement td:nth-child(n+3){ width:36px; padding-left:2px; padding-right:2px; }
+  .pfm .td-classement th:nth-child(n+3){ font-size:0.75rem; }
+  .td-poule details{ margin-top:10px; }
+  .pf-bloc .td-match-libelle, .pf-bloc .td-match-tete{ font-size:0.8rem; }
+}
 @media (max-width: 760px){
   .match-table td.cell-nom{ flex-wrap:wrap; row-gap:6px; padding:12px 14px 12px 18px; }
   .match-table .cell-nom-texte{ font-size:0.82rem; font-weight:700; color: var(--ink-soft); }
@@ -2376,7 +2396,7 @@ html.td-sombre .td-puce.actif{ color:#fff; }
     --em-absent:var(--c-rouge-brique); --em-absent-fond:var(--c-fond-erreur);
   }
   html.td-sombre .emarg-m{ --em-sur-vert:#0f1511; --em-absent:#ff9a8a; --em-absent-fond:#40201e; }
-  #emargementContent > .emargement-header, #competitionsContainer{ display:none; }
+  #emargementContent > .emargement-header, #emargementContent > #competitionsContainer{ display:none; }
 
   .em-tuiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
   .em-tuile{ background:var(--white); border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
