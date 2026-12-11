@@ -1418,3 +1418,14 @@ Deux nouveaux types de tournoi, en simple, dans « + Nouveau tournoi » de la pa
 - `js/salade.js` : types, formulaire (aide, nombre de rondes), bandeau, message de migration manquante ; `salade.html` : nouvelles options et champ.
 - Vérifié en navigateur sur simulations (12 configurations de 2 à 30 joueurs : aucune revanche, aucun joueur deux fois dans une ronde, jamais plus d'un exempt par joueur) et sur la page avec une base simulée.
 - `documentation.html` 6.11ter. Version des fichiers : `?v=20261012o`.
+
+## Tournoi TBK : refonte de l'affichage (style Badzooka)
+
+Aucun script SQL à exécuter. Aucune donnée ni règle modifiée : seuls l'affichage et la saisie des scores changent. Concerne les 4 types (Salade, Simple / Poules, Ronde italienne, Ronde suisse).
+
+**`salade.html` / `js/salade.js` / `js/tournoi-poules.js` / `js/tournoi-suisse.js` / `css/style.css`** :
+- Bandeau : barre de progression (`sdMajProgres` : matchs joués, rondes terminées en ronde suisse), bouton mode sombre (téléphone).
+- Onglets sur téléphone (`sdMajOnglets`, attributs `data-onglet` sur les sections) : Mes matchs, Tour / Ronde en cours, Matchs, Classement (Poules), Participants / Joueurs, Rondes précédentes / Historique ; PC : toutes les sections restent visibles.
+- Cartes de match arrondies avec bande de couleur d'état ; scores avec boutons − / + de 44 px et le nom du joueur ou de la paire au-dessus de chaque case (`sdChampScore`, `sdChangerPoints`) ; classements plus lisibles ; en-tête et choix du tournoi compacts sur téléphone ; mode sombre (`html.td-sombre`, mémoire `tbk_td_sombre` partagée avec Tournoi en direct, appliqué seulement sur téléphone).
+- Les règles (tirages, classements, droits) et l'affichage PC des tableaux sont inchangés.
+- `documentation.html` 6.11ter mise à jour. Version des fichiers : `?v=20261012p`.

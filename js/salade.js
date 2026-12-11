@@ -53,6 +53,78 @@ function sdCleMoi() { return sd.tournoi ? `tbk_salade_moi_${sd.tournoi.id}` : ''
 function sdLireMoi() { try { return localStorage.getItem(sdCleMoi()) || ''; } catch (e) { return ''; } }
 function sdEcrireMoi(v) { try { if (v) localStorage.setItem(sdCleMoi(), v); else localStorage.removeItem(sdCleMoi()); } catch (e) { /* stockage indisponible */ } }
 
+/** Case de score. Sur téléphone, boutons − / + de part et d'autre (masqués sur PC par le CSS). */
+function sdChampScore(classe, valeur, libelle, nom) {
+  const lib = escapeHtml(libelle);
+  // data-nom : nom du joueur / de la paire affiché au-dessus de sa case sur téléphone
+  return `<span class="sd-pasrang"${nom ? ` data-nom="${escapeHtml(nom)}"` : ''}>
+    <button type="button" class="sd-pas" data-delta="-1" aria-label="Retirer 1 point — ${lib}">−</button>
+    <input type="number" min="0" max="99" inputmode="numeric" class="${classe}" value="${valeur}" aria-label="${lib}">
+    <button type="button" class="sd-pas" data-delta="1" aria-label="Ajouter 1 point — ${lib}">+</button>
+  </span>`;
+}
+
+/** − sur 0 ou sur une case vide la vide ; + depuis une case vide donne 1. */
+function sdChangerPoints(input, delta) {
+  const n = parseInt(input.value, 10);
+  const courant = Number.isNaN(n) ? null : n;
+  let suivant;
+  if (delta < 0) suivant = (courant === null || courant <= 0) ? null : courant - 1;
+  else suivant = Math.min(99, (courant === null ? 0 : courant) + 1);
+  input.value = suivant === null ? '' : String(suivant);
+}
+
+// ------------------------------------------------------------
+// Onglets (téléphone) : une section à la fois, repérées par data-onglet
+// ------------------------------------------------------------
+const SD_LIBELLES_ONGLETS = {
+  mes: 'Mes matchs', tour: 'Tour en cours', ronde: 'Ronde en cours', matchs: 'Matchs', classement: 'Classement',
+  participants: 'Participants', joueurs: 'Joueurs', rondes: 'Rondes précédentes', historique: 'Historique'
+};
+const SD_ORDRE_PAR_DEFAUT = ['mes', 'tour', 'ronde', 'matchs', 'classement'];
+
+function sdMajOnglets() {
+  const nav = document.getElementById('sdOnglets');
+  if (!nav) return;
+  const toutes = [...document.querySelectorAll('#sdContenu [data-onglet]')];
+  toutes.forEach(el => el.classList.remove('sd-onglet-cache'));
+  const visibles = toutes.filter(el => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+  const ids = [];
+  visibles.forEach(el => { if (!ids.includes(el.dataset.onglet)) ids.push(el.dataset.onglet); });
+  if (ids.length < 2) { nav.hidden = true; nav.innerHTML = ''; return; }
+  if (!ids.includes(sd.onglet)) sd.onglet = SD_ORDRE_PAR_DEFAUT.find(i => ids.includes(i)) || ids[0];
+  const poules = sdFormat(sd.tournoi) === 'poules';
+  const lib = id => (id === 'classement' && poules) ? 'Poules' : SD_LIBELLES_ONGLETS[id] || id;
+  nav.hidden = false;
+  nav.innerHTML = ids.map(id => `<button type="button" class="td-puce ${id === sd.onglet ? 'actif' : ''}" data-sd-onglet="${id}" aria-pressed="${id === sd.onglet}">${escapeHtml(lib(id))}</button>`).join('');
+  visibles.forEach(el => el.classList.toggle('sd-onglet-cache', el.dataset.onglet !== sd.onglet));
+}
+
+/** Barre de progression du bandeau (types en simple : matchs joués ; salade : tours). */
+function sdMajProgres() {
+  const bloc = document.getElementById('sdProgres');
+  if (!bloc || !sd.tournoi) return;
+  let fait = 0, total = 0, texte = '';
+  if (sdEstEnSimple(sd.tournoi)) {
+    fait = sd.matchs.filter(sdScoreSaisi).length;
+    total = sd.matchs.length;
+    texte = `${fait}/${total} matchs`;
+    if (sdFormat(sd.tournoi) === 'suisse') {
+      // Ronde suisse : avancement en rondes terminées (tous les scores saisis)
+      const nbR = sd.tournoi.nb_rondes || 5;
+      const finies = sd.tours.filter(t => { const ms = sd.matchs.filter(m => m.tour_id === t.id); return ms.length && ms.every(sdScoreSaisi); }).length;
+      fait = finies; total = nbR;
+      texte = `${finies}/${nbR} rondes terminées`;
+    }
+  }
+  bloc.hidden = total === 0;
+  if (total === 0) return;
+  const pct = Math.round(100 * Math.max(0, fait) / total);
+  bloc.querySelector('i').style.width = pct + '%';
+  bloc.querySelector('#sdProgresBarre').setAttribute('aria-valuenow', pct);
+  document.getElementById('sdProgresTexte').textContent = texte;
+}
+
 function sdDateLisible(d) {
   if (!d) return '';
   const [a, m, j] = String(d).split('-').map(Number);
@@ -173,13 +245,17 @@ function renderTout() {
   const enSimple = sdEstEnSimple(sd.tournoi);
   document.getElementById('sdSaladeZone').hidden = enSimple;
   document.getElementById('tpContenu').hidden = !enSimple;
-  if (sdFormat(sd.tournoi) === 'suisse') { swRendre(); return; }
-  if (enSimple) { tpRendre(); return; }
-  renderJoueurs();
-  renderTourCourant();
-  renderMesMatchs();
-  renderClassement();
-  renderHistorique();
+  if (sdFormat(sd.tournoi) === 'suisse') swRendre();
+  else if (enSimple) tpRendre();
+  else {
+    renderJoueurs();
+    renderTourCourant();
+    renderMesMatchs();
+    renderClassement();
+    renderHistorique();
+  }
+  sdMajProgres();
+  sdMajOnglets();
 }
 
 function renderBandeau() {
@@ -281,9 +357,9 @@ function renderCarteMatch(m, editable, numeroTour) {
   const gagneB = fini && m.score_b > m.score_a;
   const score = editable
     ? `<div class="sd-score-saisie">
-        <input type="number" min="0" max="99" inputmode="numeric" class="sd-score-a" value="${fini ? m.score_a : ''}" aria-label="${m.simple ? 'Score joueur 1' : 'Score paire 1'}">
-        <span>–</span>
-        <input type="number" min="0" max="99" inputmode="numeric" class="sd-score-b" value="${fini ? m.score_b : ''}" aria-label="${m.simple ? 'Score joueur 2' : 'Score paire 2'}">
+        ${sdChampScore('sd-score-a', fini ? m.score_a : '', m.simple ? 'Score joueur 1' : 'Score paire 1', m.simple ? sdNom(m.joueur_a1) : `${sdNom(m.joueur_a1)} & ${sdNom(m.joueur_a2)}`)}
+        <span class="sd-tiret">–</span>
+        ${sdChampScore('sd-score-b', fini ? m.score_b : '', m.simple ? 'Score joueur 2' : 'Score paire 2', m.simple ? sdNom(m.joueur_b1) : `${sdNom(m.joueur_b1)} & ${sdNom(m.joueur_b2)}`)}
         <button type="button" class="btn btn-primary btn-small sd-score-valider">${fini ? 'Corriger' : 'Valider'}</button>
       </div>`
     : `<div class="sd-score">${fini ? `${m.score_a} – ${m.score_b}` : '<span class="sd-en-attente">à jouer</span>'}</div>`;
@@ -439,6 +515,29 @@ function bindSalade() {
     sdEcrireMoi(e.target.value);
     renderTourCourant(); renderMesMatchs(); renderClassement();
   });
+
+  // Onglets du téléphone
+  document.getElementById('sdOnglets').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sd-onglet]');
+    if (!b) return;
+    sd.onglet = b.getAttribute('data-sd-onglet');
+    sdMajOnglets();
+    window.scrollTo({ top: 0 });
+  });
+  // Boutons − / + des scores (téléphone)
+  document.addEventListener('click', (e) => {
+    const pas = e.target.closest('.sd-pas');
+    if (pas) sdChangerPoints(pas.parentNode.querySelector('input'), parseInt(pas.dataset.delta, 10));
+  });
+  // Mode sombre (même mémoire que Tournoi en direct, sur ce téléphone)
+  const theme = document.getElementById('sdTheme');
+  const majTheme = () => { theme.textContent = document.documentElement.classList.contains('td-sombre') ? '☀️' : '🌙'; };
+  theme.addEventListener('click', () => {
+    const sombre = document.documentElement.classList.toggle('td-sombre');
+    try { localStorage.setItem('tbk_td_sombre', sombre ? '1' : '0'); } catch (err) { /* indisponible */ }
+    majTheme();
+  });
+  majTheme();
 }
 
 /** Formulaire : champs propres au type de tournoi choisi. */

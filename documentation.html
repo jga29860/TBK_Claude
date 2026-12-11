@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012o"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012o">
+<script src="js/theme-init.js?v=20261012p"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012p">
 </head>
 <body>
 
@@ -564,6 +564,14 @@
         <li><strong>Mise en place</strong> : exécuter une fois <code>supabase/migration_tournoi_tbk_rondes.sql</code> (autorise les deux types et ajoute le nombre de rondes) ; aucune donnée existante modifiée, aucune nouvelle table.</li>
       </ul>
 
+      <p><strong>Affichage de la page Tournoi TBK (style Badzooka, tous les types)</strong> :</p>
+      <ul>
+        <li><strong>Bandeau du tournoi</strong> : titre, type et statut en pastilles, <strong>barre de progression</strong> (matchs joués ; rondes terminées pour la ronde suisse) et QR code de la vue des joueurs. Sur téléphone, l'en-tête de page et le choix du tournoi sont compactés et un bouton 🌙 / ☀️ bascule le <strong>mode sombre</strong> (mémoire partagée avec Tournoi en direct).</li>
+        <li><strong>Onglets sur téléphone</strong> (≤ 760 px) : une section à la fois, au choix — <em>Mes matchs</em> (vue des joueurs), <em>Tour en cours</em> / <em>Ronde en cours</em> / <em>Matchs</em>, <em>Classement</em> (<em>Poules</em> pour le Tournoi Simple / Poules), <em>Participants</em> ou <em>Joueurs</em>, <em>Rondes précédentes</em> / <em>Historique</em>. Sur PC, toutes les sections restent affichées.</li>
+        <li><strong>Cartes de match</strong> arrondies avec une bande de couleur d'état (orange : à jouer ou en cours, vert : terminé) ; sur téléphone, le nom du joueur ou de la paire est au-dessus de sa case de score, entre des boutons <strong>− / +</strong> de 44 px (la saisie au clavier reste possible), avec un grand bouton OK / Valider.</li>
+        <li><strong>Classements</strong> : lignes de 44 px, podium repéré, colonnes essentielles ; sur PC, les tableaux restent inchangés.</li>
+      </ul>
+
       <h3 class="admin-subheading">7.1 Anti-pause Supabase (keepalive)</h3>
       <p>Le plan gratuit Supabase met le projet en pause après 7 jours sans activité (erreur "Failed to fetch" pour les utilisateurs, résolue en relançant le projet depuis le tableau de bord Supabase — voir 13.7). Un site statique comme celui-ci ne peut rien exécuter seul en arrière-plan : c'est un <strong>GitHub Actions programmé</strong> (fichier <code>.github/workflows/keepalive.yml</code> dans le dépôt) qui "touche" la base à intervalle régulier, sur les serveurs de GitHub.</p>
       <ul>
@@ -890,12 +898,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012o"></script>
-<script src="js/tableaux-mobile.js?v=20261012o"></script>
-<script src="js/supabase-config.js?v=20261012o"></script>
-<script src="js/auth.js?v=20261012o"></script>
-<script src="js/theme.js?v=20261012o"></script>
-<script src="js/main.js?v=20261012o"></script>
-<script src="js/documentation.js?v=20261012o"></script>
+<script src="js/menu-mobile.js?v=20261012p"></script>
+<script src="js/tableaux-mobile.js?v=20261012p"></script>
+<script src="js/supabase-config.js?v=20261012p"></script>
+<script src="js/auth.js?v=20261012p"></script>
+<script src="js/theme.js?v=20261012p"></script>
+<script src="js/main.js?v=20261012p"></script>
+<script src="js/documentation.js?v=20261012p"></script>
 </body>
 </html>

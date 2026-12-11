@@ -158,7 +158,7 @@ function swRendre() {
   if (sd.gestion) html += swHtmlParticipants(editable, presents);
 
   if (!sd.gestion && sd.joueurs.length) {
-    html += `<section class="admin-section tp-moi">
+    html += `<section class="admin-section tp-moi" data-onglet="mes">
       <label>Mes matchs
         <select id="tpMoiSelect"><option value="">Choisir mon prénom…</option>
           ${sd.joueurs.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(j => `<option value="${j.id}" ${j.id === moi ? 'selected' : ''}>${escapeHtml(j.nom)}</option>`).join('')}
@@ -171,7 +171,7 @@ function swRendre() {
   // Ronde en cours
   const etiquettes = swEtiquettes(matchsTour);
   const exempt = tour && (tour.repos || [])[0];
-  html += `<section class="admin-section sw-ronde" id="swRonde">
+  html += `<section class="admin-section sw-ronde" id="swRonde" data-onglet="ronde">
     <h2>${tour ? `Ronde ${tour.numero} sur ${nbR}${toutesJouees ? ' — terminée' : ''}` : `Ronde 1 sur ${nbR}`}</h2>
     ${editable ? `<div class="inscriptions-actions">
       ${sd.tours.length < nbR ? `<button type="button" class="btn btn-primary btn-small" data-sw-generer="1">Générer la ronde ${(tour ? tour.numero : 0) + 1}</button>` : ''}
@@ -187,7 +187,7 @@ function swRendre() {
 
   const anciennes = sd.tours.slice(0, -1).reverse();
   if (anciennes.length) {
-    html += `<section class="admin-section sw-anciennes"><h2>Rondes précédentes</h2>
+    html += `<section class="admin-section sw-anciennes" data-onglet="rondes"><h2>Rondes précédentes</h2>
       ${anciennes.map(t => `<details class="tp-matchs"><summary>Ronde ${t.numero}${(t.repos || [])[0] ? ` — exempt : ${escapeHtml(sdNom(t.repos[0]))}` : ''}</summary>
         ${swMatchsRonde(t).map(m => tpHtmlMatch(m, editable, moi)).join('')}</details>`).join('')}
     </section>`;
@@ -210,7 +210,7 @@ function swHtmlParticipants(editable, presents) {
   const actifs = sd.joueurs.filter(j => !j.retire);
   const retires = sd.joueurs.filter(j => j.retire);
   const liste = [...actifs, ...retires].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
-  return `<section class="admin-section">
+  return `<section class="admin-section" data-onglet="participants">
     <h2>Participants <span class="count-badge">(${presents.length} présent${presents.length > 1 ? 's' : ''} / ${actifs.length})</span></h2>
     <p class="form-hint">Prénom uniquement. Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »). Un participant ajouté en cours de tournoi joue dès la ronde suivante ; décochez « Présent » pour une pause (il n'est plus apparié). Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
     ${editable ? `<div class="tp-ajout">
@@ -234,7 +234,7 @@ function swHtmlParticipants(editable, presents) {
 function swHtmlClassement(moi, definitif) {
   const lignes = swClassement(sd.joueurs, sd.matchs, sd.tours).filter(l => !l.retire || l.joues || l.exempts);
   let rangPrec = 0, cle = null;
-  return `<section class="admin-section sw-classement">
+  return `<section class="admin-section sw-classement" data-onglet="classement">
     <h2>Classement</h2>
     <div class="table-wrap">
       <table class="schedule tp-classement">

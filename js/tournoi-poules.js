@@ -184,7 +184,7 @@ function tpRendre() {
 
   let html = '';
   if (sd.gestion) {
-    html += `<section class="admin-section">
+    html += `<section class="admin-section" data-onglet="participants">
       <h2>${tpItalienne() ? 'Participants' : 'Participants par poule'} <span class="count-badge">(${sd.joueurs.length})</span></h2>
       <p class="form-hint">Prénom uniquement. ${tpItalienne() ? 'Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), puis générez les matchs : chacun rencontrera une fois tous les autres.' : 'Ajoutez les participants dans chaque poule (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), déplacez-les d\'une poule à l\'autre si besoin, puis générez les matchs.'} Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
       <div class="tp-poules-grille">
@@ -201,7 +201,7 @@ function tpRendre() {
   }
 
   if (!sd.gestion && sd.joueurs.length) {
-    html += `<section class="admin-section tp-moi">
+    html += `<section class="admin-section tp-moi" data-onglet="mes">
       <label>Mes matchs
         <select id="tpMoiSelect"><option value="">Choisir mon prénom…</option>
           ${sd.joueurs.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(j => `<option value="${j.id}" ${j.id === moi ? 'selected' : ''}>${escapeHtml(j.nom)}${j.poule && !tpItalienne() ? ` (poule ${j.poule})` : ''}</option>`).join('')}
@@ -229,7 +229,7 @@ function tpHtmlOrdre(editable, moi) {
   const o = tpOrdreCourant();
   const t = sd.tournoi.nb_terrains || 4;
   const restants = o.maintenant.length + o.groupes.reduce((n, g) => n + g.matchs.length, 0);
-  return `<section class="admin-section tp-ordre" id="tpOrdre">
+  return `<section class="admin-section tp-ordre" id="tpOrdre" data-onglet="matchs">
     <h2>Ordre des matchs <span class="count-badge">(${restants} à jouer)</span></h2>
     <p class="form-hint">Toutes poules confondues, ${t} terrain${t > 1 ? 's' : ''} : ${o.nbCreneaux} créneau${o.nbCreneaux > 1 ? 'x' : ''} au total. L'ordre se met à jour après chaque score : un match plus loin dans la liste remonte dès que ses deux joueurs sont libres, pour occuper tous les terrains.</p>
     ${o.maintenant.length ? `<div class="tp-maintenant">
@@ -277,9 +277,9 @@ function tpHtmlMatch(m, editable, moi, options = {}) {
   const nom = (id, gagne) => `<span class="tp-joueur ${gagne ? 'tp-gagnant' : ''} ${id && id === moi ? 'sd-moi' : ''}">${escapeHtml(sdNom(id))}</span>`;
   const score = editable
     ? `<span class="tp-saisie">
-        <input type="number" min="0" max="99" inputmode="numeric" class="tp-score-a" value="${fini ? m.score_a : ''}" aria-label="Score de ${escapeHtml(sdNom(m.joueur_a1))}">
-        <span>–</span>
-        <input type="number" min="0" max="99" inputmode="numeric" class="tp-score-b" value="${fini ? m.score_b : ''}" aria-label="Score de ${escapeHtml(sdNom(m.joueur_b1))}">
+        ${sdChampScore('tp-score-a', fini ? m.score_a : '', `Score de ${sdNom(m.joueur_a1)}`, sdNom(m.joueur_a1))}
+        <span class="sd-tiret">–</span>
+        ${sdChampScore('tp-score-b', fini ? m.score_b : '', `Score de ${sdNom(m.joueur_b1)}`, sdNom(m.joueur_b1))}
         <button type="button" class="btn btn-primary btn-small" data-tp-valider="${m.id}">${fini ? 'Corriger' : 'OK'}</button>
       </span>`
     : `<span class="tp-score">${fini ? `${m.score_a} – ${m.score_b}` : '<span class="sd-en-attente">à jouer</span>'}</span>`;
@@ -302,7 +302,7 @@ function tpHtmlPoule(p, editable, moi) {
   const rondes = {};
   matchs.forEach(m => { (rondes[m.ronde || 0] = rondes[m.ronde || 0] || []).push(m); });
   const termineP = matchs.length && joues === matchs.length;
-  return `<section class="admin-section tp-poule">
+  return `<section class="admin-section tp-poule" data-onglet="classement">
     <h2>${tpItalienne() ? 'Classement général' : `Poule ${p}`} <span class="count-badge">${matchs.length ? `(${joues}/${matchs.length} matchs joués)` : ''}</span></h2>
     ${cl.length ? `<div class="table-wrap">
       <table class="schedule tp-classement">
