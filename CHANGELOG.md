@@ -1429,3 +1429,13 @@ Aucun script SQL à exécuter. Aucune donnée ni règle modifiée : seuls l'affi
 - Cartes de match arrondies avec bande de couleur d'état ; scores avec boutons − / + de 44 px et le nom du joueur ou de la paire au-dessus de chaque case (`sdChampScore`, `sdChangerPoints`) ; classements plus lisibles ; en-tête et choix du tournoi compacts sur téléphone ; mode sombre (`html.td-sombre`, mémoire `tbk_td_sombre` partagée avec Tournoi en direct, appliqué seulement sur téléphone).
 - Les règles (tirages, classements, droits) et l'affichage PC des tableaux sont inchangés.
 - `documentation.html` 6.11ter mise à jour. Version des fichiers : `?v=20261012p`.
+
+
+## Tournoi TBK : ronde italienne et ronde suisse en simple ou en double
+
+**Script SQL à exécuter dans Supabase (SQL Editor) : `supabase/migration_tournoi_tbk_double.sql`** — ajoute `salade_tournois.en_double` (faux par défaut : les tournois existants restent en simple). Il n'est nécessaire que pour créer un tournoi en double ; le simple fonctionne sans.
+
+**`salade.html` / `js/salade.js` / `js/tournoi-poules.js` / `js/tournoi-suisse.js`** :
+- Formulaire « Nouveau tournoi » : champ « Matchs en » (Simple / Double) pour la ronde italienne et la ronde suisse ; fixé à la création.
+- En double, chaque participant est une équipe fixe de 2 joueurs saisie « Julien / Marc » ; moteur d'appariement et de classement inchangés ; vocabulaire adapté (équipes, colonne « Équipe », bandeau « matchs en double (équipes fixes) ») ; matchs enregistrés avec `simple = false`.
+- Message d'aide vers le script SQL si la colonne manque. `documentation.html` 6.11ter mise à jour. Version des fichiers : `?v=20261012q`.

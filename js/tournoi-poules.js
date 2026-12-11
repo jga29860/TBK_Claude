@@ -186,7 +186,7 @@ function tpRendre() {
   if (sd.gestion) {
     html += `<section class="admin-section" data-onglet="participants">
       <h2>${tpItalienne() ? 'Participants' : 'Participants par poule'} <span class="count-badge">(${sd.joueurs.length})</span></h2>
-      <p class="form-hint">Prénom uniquement. ${tpItalienne() ? 'Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), puis générez les matchs : chacun rencontrera une fois tous les autres.' : 'Ajoutez les participants dans chaque poule (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), déplacez-les d\'une poule à l\'autre si besoin, puis générez les matchs.'} Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
+      <p class="form-hint">${sdEnDouble(sd.tournoi) ? 'Équipes fixes de 2 joueurs : saisissez chaque équipe sous la forme « Julien / Marc » (plusieurs équipes séparées par des virgules ou des retours à la ligne). Chaque équipe joue ses matchs en double. ' : 'Prénom uniquement. '}${tpItalienne() ? 'Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), puis générez les matchs : chacun rencontrera une fois tous les autres.' : 'Ajoutez les participants dans chaque poule (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), déplacez-les d\'une poule à l\'autre si besoin, puis générez les matchs.'} Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
       <div class="tp-poules-grille">
         ${Array.from({ length: nb }, (_, i) => tpHtmlPouleParticipants(i + 1, editable)).join('')}
         ${sansPoule.length ? tpHtmlPouleParticipants(null, editable, sansPoule) : ''}
@@ -265,7 +265,7 @@ function tpHtmlPouleParticipants(p, editable, liste) {
       </li>`).join('') || '<li class="tp-vide">Aucun participant</li>'}
     </ul>
     ${editable && p !== null ? `<div class="tp-ajout">
-      <input type="text" class="tp-ajout-texte" data-poule="${p}" placeholder="Prénom(s), séparés par des virgules" aria-label="Prénoms à ajouter dans la poule ${p}" autocomplete="off">
+      <input type="text" class="tp-ajout-texte" data-poule="${p}" placeholder="${sdEnDouble(sd.tournoi) ? 'Équipe(s) : Julien / Marc, Léa / Anne' : 'Prénom(s), séparés par des virgules'}" aria-label="Prénoms à ajouter dans la poule ${p}" autocomplete="off">
       <button type="button" class="btn btn-ghost btn-small" data-tp-ajouter="${p}">Ajouter</button>
     </div>` : ''}
   </div>`;
@@ -306,7 +306,7 @@ function tpHtmlPoule(p, editable, moi) {
     <h2>${tpItalienne() ? 'Classement général' : `Poule ${p}`} <span class="count-badge">${matchs.length ? `(${joues}/${matchs.length} matchs joués)` : ''}</span></h2>
     ${cl.length ? `<div class="table-wrap">
       <table class="schedule tp-classement">
-        <thead><tr><th>#</th><th>Joueur</th><th title="Matchs joués">J</th><th title="Victoires">V</th><th title="Défaites">D</th><th title="Points marqués">Pts +</th><th title="Points encaissés">Pts −</th><th title="Différence">Diff.</th></tr></thead>
+        <thead><tr><th>#</th><th>${sdEnDouble(sd.tournoi) ? 'Équipe' : 'Joueur'}</th><th title="Matchs joués">J</th><th title="Victoires">V</th><th title="Défaites">D</th><th title="Points marqués">Pts +</th><th title="Points encaissés">Pts −</th><th title="Différence">Diff.</th></tr></thead>
         <tbody>${cl.map((l, i) => `<tr class="${l.id === moi ? 'sd-ligne-moi' : ''}">
           <td>${termineP ? ({ 0: '🥇 ', 1: '🥈 ', 2: '🥉 ' }[i] || '') : ''}${i + 1}</td>
           <td><strong>${escapeHtml(l.nom)}</strong>${l.forfait ? ' <span class="tp-forfait-mention">(forfait)</span>' : ''}</td>
@@ -482,7 +482,7 @@ async function tpGenerer() {
   for (let p = 1; p <= tpNbPoules(); p++) {
     tpRencontresManquantes(tpJoueursPoule(p).map(j => j.id), tpMatchsPoule(p)).forEach(r => {
       const ligne = {
-        tournoi_id: sd.tournoi.id, poule: p, ronde: r.ronde, simple: true,
+        tournoi_id: sd.tournoi.id, poule: p, ronde: r.ronde, simple: !sdEnDouble(sd.tournoi),
         joueur_a1: r.a, joueur_a2: null, joueur_b1: r.b, joueur_b2: null
       };
       // Rencontre avec un joueur forfait : perdue d'office par celui-ci

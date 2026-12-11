@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012p"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012p">
+<script src="js/theme-init.js?v=20261012q"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012q">
 </head>
 <body>
 
@@ -556,7 +556,7 @@
       </ul>
 
       <h3 class="admin-subheading">6.11ter Ronde italienne et Ronde suisse (Tournoi TBK)</h3>
-      <p>Deux types de tournoi supplémentaires, <strong>en simple</strong> (participants = prénoms), proposés dans « + Nouveau tournoi » ; le type ne change plus une fois le tournoi créé. Mêmes droits, même page publique (QR code, « Mes matchs »), même saisie des scores et mêmes retraits / forfaits que le Tournoi Simple / Poules.</p>
+      <p>Deux types de tournoi supplémentaires, proposés dans « + Nouveau tournoi » ; le type ne change plus une fois le tournoi créé. À la création, le champ <strong>« Matchs en »</strong> permet de choisir <strong>Simple</strong> (participants = prénoms, un joueur contre un joueur) ou <strong>Double</strong> : les participants sont alors des <strong>équipes fixes de 2 joueurs</strong>, saisies sous la forme « Julien / Marc » (une équipe = une ligne du classement, mêmes règles d'appariement), qui jouent tous leurs matchs en double ; ce choix ne change plus non plus après la création (script <code>supabase/migration_tournoi_tbk_double.sql</code> requis pour le double ; sans lui, les tournois en simple fonctionnent comme avant). Mêmes droits, même page publique (QR code, « Mes matchs »), même saisie des scores et mêmes retraits / forfaits que le Tournoi Simple / Poules.</p>
       <ul>
         <li><strong>Ronde italienne</strong> : <em>tout le monde rencontre tout le monde</em>, une seule fois, dans un seul groupe. Ajoutez les participants puis « Générer les matchs » : les matchs sont organisés en rondes où personne ne joue deux fois, et l'« Ordre des matchs » remplit les terrains. Un classement général (victoires, puis différence de points, puis points marqués) remplace le classement par poule. Un participant ajouté en cours de route reçoit ses rencontres avec « Compléter les matchs ».</li>
         <li><strong>Ronde suisse</strong> : nombre de <strong>rondes</strong> fixé à la création (1 à 30, modifiable). Bouton « Générer la ronde n » : la ronde 1 est tirée au sort ; ensuite chaque joueur affronte un joueur de <strong>même niveau de points</strong>, <strong>sans jamais rejouer le même adversaire</strong> si c'est possible (sinon, le nombre de revanches inévitables est indiqué). Avec un nombre impair de joueurs présents, un joueur est <strong>exempt</strong> : c'est le moins bien classé qui ne l'a pas encore été ; il gagne la ronde (1 point, sans match). Les matchs de la ronde passent sur les terrains libres dans l'ordre des tables (« En attente d'un terrain » au-delà du nombre de terrains). « Refaire le tirage » est possible tant qu'aucun score n'est saisi ; « Supprimer cette ronde » annule la dernière ronde. Décocher « Présent » met un joueur en pause (il n'est plus apparié).</li>
@@ -898,12 +898,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012p"></script>
-<script src="js/tableaux-mobile.js?v=20261012p"></script>
-<script src="js/supabase-config.js?v=20261012p"></script>
-<script src="js/auth.js?v=20261012p"></script>
-<script src="js/theme.js?v=20261012p"></script>
-<script src="js/main.js?v=20261012p"></script>
-<script src="js/documentation.js?v=20261012p"></script>
+<script src="js/menu-mobile.js?v=20261012q"></script>
+<script src="js/tableaux-mobile.js?v=20261012q"></script>
+<script src="js/supabase-config.js?v=20261012q"></script>
+<script src="js/auth.js?v=20261012q"></script>
+<script src="js/theme.js?v=20261012q"></script>
+<script src="js/main.js?v=20261012q"></script>
+<script src="js/documentation.js?v=20261012q"></script>
 </body>
 </html>
