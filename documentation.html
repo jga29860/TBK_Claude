@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012m"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012m">
+<script src="js/theme-init.js?v=20261012n"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012n">
 </head>
 <body>
 
@@ -415,6 +415,7 @@
         <li>Classement trié par : Points × 1000 + (différence de sets) × 100 + différence de points marqués (valeur visible au survol du numéro de classement). Avant le début du tournoi (tout le monde à égalité), la tête de poule s'affiche en premier ; dès les premiers résultats, l'ordre reflète le classement réel.</li>
       </ul>
       <p>Les matchs de chaque poule sont masqués par défaut (bouton "Afficher les matchs"). Sur mobile, chaque ligne (classement ou match) se déplie au tap pour révéler les détails, comme sur les autres tableaux du site.</p>
+      <p><strong>Sur téléphone</strong> (≤ 760 px ; le PC reste identique), la page reprend le style de Tournoi en direct : compétition et poule se choisissent par pastilles ; chaque poule est une carte avec son avancement (« 2/6 matchs joués », barre), un <strong>classement toujours visible</strong> (rang, équipe, J, Pts, Sets, +/−, avec un repère vert pour les 2 premiers — Principale — et orange pour les suivants — Consolante — dès qu'un match de la poule est terminé) et une ligne expliquant les colonnes ; les matchs de la poule s'ouvrent en cartes (équipes, gagnant en vert, terrain, scores, statut en couleur) sous « Matchs de la poule ».</p>
 
       <h3 class="admin-subheading">6.7 Planning (planning.html)</h3>
       <p>Page de pilotage du tournoi le jour J.</p>
@@ -457,6 +458,7 @@
       <h3 class="admin-subheading">6.9 Synthèse Phase finale (phase-finale.html)</h3>
       <p><strong>Accessible sans connexion</strong> — page de consultation ouverte à tous, présentant la phase finale en tableau à élimination directe classique, en colonnes par tour. Se met à jour automatiquement toutes les 20 secondes.</p>
       <p><strong>Traits de connexion</strong> entre chaque match et le match suivant (celui qui accueillera son vainqueur), pour mettre en évidence les enchaînements du tableau — sur la Phase Principale comme sur la Phase Consolante. Calculés à partir du vrai lien entre matchs en base (fiable même si le tableau n'est pas une puissance de 2 parfaite), ils suivent le défilement horizontal sur mobile et se réajustent automatiquement au redimensionnement de la fenêtre.</p>
+      <p><strong>Sur téléphone</strong> (≤ 760 px ; le PC garde son tableau), la phase finale s'affiche <strong>un tour à la fois</strong> : des pastilles (« 1/2 finale », « Finale »…) choisissent le tour, positionné par défaut sur le tour en cours, et chaque match est une carte (équipes, gagnant en vert, terrain, scores, statut en couleur). Le tour choisi est conservé lors de la mise à jour automatique.</p>
 
       <h3 class="admin-subheading">6.10 Bénévoles (tournoi-benevoles.html)</h3>
       <p><strong>Accessible sans connexion</strong> — c'est la seule page du site conçue pour être ouverte à des visiteurs qui n'ont pas de compte (partageable largement, par exemple via un lien ou une affiche). Elle affiche les postes de bénévoles du tournoi actif.</p>
@@ -879,12 +881,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012m"></script>
-<script src="js/tableaux-mobile.js?v=20261012m"></script>
-<script src="js/supabase-config.js?v=20261012m"></script>
-<script src="js/auth.js?v=20261012m"></script>
-<script src="js/theme.js?v=20261012m"></script>
-<script src="js/main.js?v=20261012m"></script>
-<script src="js/documentation.js?v=20261012m"></script>
+<script src="js/menu-mobile.js?v=20261012n"></script>
+<script src="js/tableaux-mobile.js?v=20261012n"></script>
+<script src="js/supabase-config.js?v=20261012n"></script>
+<script src="js/auth.js?v=20261012n"></script>
+<script src="js/theme.js?v=20261012n"></script>
+<script src="js/main.js?v=20261012n"></script>
+<script src="js/documentation.js?v=20261012n"></script>
 </body>
 </html>

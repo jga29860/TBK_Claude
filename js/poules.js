@@ -27,6 +27,22 @@ async function initPage() {
 
   document.getElementById('competitionFilterSelect').addEventListener('change', onCompetitionFilterChange);
   document.getElementById('pouleFilterSelect').addEventListener('change', onPouleFilterChange);
+  // Pastilles du téléphone : pilotent les mêmes listes déroulantes (donc la même logique)
+  document.getElementById('pfmPuces').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-pfm-comp]');
+    if (c) {
+      const sel = document.getElementById('competitionFilterSelect');
+      sel.value = c.getAttribute('data-pfm-comp');
+      sel.dispatchEvent(new Event('change'));
+      return;
+    }
+    const p = e.target.closest('[data-pfm-poule]');
+    if (p) {
+      const sel = document.getElementById('pouleFilterSelect');
+      sel.value = p.getAttribute('data-pfm-poule');
+      sel.dispatchEvent(new Event('change'));
+    }
+  });
 
   const tournoi = await getTournoiCible();
   if (!tournoi) {
@@ -192,14 +208,90 @@ function renderCompetitions() {
       : Array.from({ length: comp.nb_poules }, (_, i) => i + 1);
 
     return `
-      <section class="admin-section">
+      <section class="admin-section pf-section">
         <h2>${escapeHtml(comp.nom)}</h2>
         ${poulesToShow.map(p => renderPouleSection(comp, p)).join('')}
       </section>`;
   }).join('');
 
+  renderPuces();
   bindToggleButtons();
   bindPouleFicheEvents();
+}
+
+// ============================================================
+// Affichage téléphone (≤ 760 px) : classement toujours visible, matchs en
+// cartes, choix de la compétition et de la poule par pastilles. Le tableau
+// PC est conservé tel quel (masqué sur téléphone, comme ce bloc l'est sur PC).
+// Mêmes classes que la page Tournoi en direct (td-*) pour un rendu identique.
+// ============================================================
+
+function statutMatchPoule(m) {
+  if (m.heure_lancement && m.heure_fin) return 'termine';
+  if (m.heure_lancement) return 'en_cours';
+  if (!m.equipe1_id || !m.equipe2_id) return 'attente';
+  return 'a_venir';
+}
+const LIBELLES_STATUT_POULE = { termine: 'Terminé', en_cours: 'En cours', attente: 'En attente', a_venir: 'À venir' };
+
+/** Pastilles : compétition, puis poule quand une compétition est choisie. */
+function renderPuces() {
+  const zone = document.getElementById('pfmPuces');
+  if (!zone) return;
+  const pastille = (attr, valeur, texte, actif) =>
+    `<button type="button" class="td-puce ${actif ? 'actif' : ''}" ${attr}="${escapeHtml(String(valeur))}" aria-pressed="${actif}">${escapeHtml(texte)}</button>`;
+  let html = '<div class="td-puces" role="group" aria-label="Compétition">' +
+    pastille('data-pfm-comp', '', 'Toutes', filtreCompetitionId === '') +
+    competitionsCache.map(c => pastille('data-pfm-comp', c.id, c.nom, filtreCompetitionId === c.id)).join('') + '</div>';
+  const comp = competitionsCache.find(c => c.id === filtreCompetitionId);
+  if (comp && comp.nb_poules > 1) {
+    html += '<div class="td-puces td-puces-phase" role="group" aria-label="Poule">' +
+      pastille('data-pfm-poule', '', 'Toutes les poules', filtrePouleNum === '') +
+      Array.from({ length: comp.nb_poules }, (_, i) => i + 1).map(p => pastille('data-pfm-poule', p, `Poule ${p}`, String(p) === String(filtrePouleNum))).join('') + '</div>';
+  }
+  zone.innerHTML = html;
+}
+
+function renderPouleMobile(comp, poule, classement, matchs) {
+  const faits = matchs.filter(m => statutMatchPoule(m) === 'termine').length;
+  const pct = matchs.length ? Math.round(100 * faits / matchs.length) : 0;
+  // Repère Principale (2 premiers) / Consolante, dès qu'un match de la poule est terminé
+  // (avant, l'ordre est provisoire) — même règle que Tournoi en direct.
+  const colore = faits > 0 && classement.length > 2;
+  const lignes = classement.map((r, i) => `
+    <tr class="${colore ? (i < 2 ? 'td-qualifie' : 'td-consolante') : ''}">
+      <td>${i + 1}</td>
+      <td class="td-cl-nom">${escapeHtml(equipeLabel(r.equipe))}${r.equipe.tete_de_poule ? ' <span title="Tête de poule">★</span>' : ''}</td>
+      <td>${r.joues}</td><td><strong>${r.points}</strong></td>
+      <td>${r.diffSets > 0 ? '+' : ''}${r.diffSets}</td><td>${r.diffPts > 0 ? '+' : ''}${r.diffPts}</td>
+    </tr>`).join('');
+
+  const cartes = matchs.map(m => {
+    const e1 = equipesCache.find(e => e.id === m.equipe1_id);
+    const e2 = equipesCache.find(e => e.id === m.equipe2_id);
+    const s = matchStats(m);
+    const st = statutMatchPoule(m);
+    const score = [1, 2, 3].map(n => setResult(m, n)).filter(Boolean).map(x => `${x.e1}-${x.e2}`).join('  ');
+    const cote = (e, gagne) => `<div class="td-equipe ${gagne ? 'td-gagnant' : ''}">${escapeHtml(equipeLabel(e))}</div>`;
+    return `<article class="td-match td-match-${st}">
+      <header class="td-match-tete"><span class="td-match-libelle">#${m.numero} · poule ${poule}</span><span class="td-badge td-badge-${st}">${LIBELLES_STATUT_POULE[st]}</span></header>
+      ${cote(e1, s.decided && s.winnerId === m.equipe1_id)}${cote(e2, s.decided && s.winnerId === m.equipe2_id)}
+      <footer class="td-match-pied"><span>${m.terrain ? `Terrain ${escapeHtml(String(m.terrain))}` : ''}</span><span class="td-score">${escapeHtml(score)}</span></footer>
+    </article>`;
+  }).join('');
+
+  return `<div class="pfm td-carte td-poule">
+    <div class="td-poule-titre"><strong>Poule ${poule}</strong><span class="td-aide-inline">${faits}/${matchs.length} matchs joués</span></div>
+    <div class="td-barre td-barre-poule" role="progressbar" aria-label="Avancement de la poule ${poule}" aria-valuemin="0" aria-valuemax="${matchs.length}" aria-valuenow="${faits}"><span style="width:${pct}%"></span></div>
+    <table class="td-classement">
+      <thead><tr><th>#</th><th>Équipe</th><th title="Matchs joués">J</th><th title="Points">Pts</th><th title="Différence de sets">Sets</th><th title="Différence de points">+/−</th></tr></thead>
+      <tbody>${lignes || '<tr><td colspan="6">Aucune équipe dans cette poule.</td></tr>'}</tbody>
+    </table>
+    <p class="td-legende-classement pfm-legende">J : joués · Pts : points (victoire 3, défaite 1) · Sets : différence de sets · +/− : différence de points</p>
+    <details><summary>Matchs de la poule (${matchs.length})</summary>
+      ${cartes || '<p class="td-vide">Aucun match généré pour le moment.</p>'}
+    </details>
+  </div>`;
 }
 
 function renderPouleSection(comp, poule) {
@@ -249,8 +341,9 @@ function renderPouleSection(comp, poule) {
   const blockId = `poule-matchs-${comp.id}-${poule}`;
 
   return `
-    <div class="poule-block">
+    <div class="poule-block pf-bloc">
       <h3 class="poule-block-title">Poule ${poule}</h3>
+      ${renderPouleMobile(comp, poule, classement, matchs)}
       <div class="table-wrap">
         <table class="schedule table-center poule-fiche-table">
           <thead><tr><th>Équipe</th><th>MJ</th><th>Pts</th><th>Diff. sets</th><th>Diff. pts</th></tr></thead>

@@ -145,7 +145,7 @@ function renderTout() {
       return renderBracket(noms[phase], matchsPhase);
     }).join('');
 
-    return `<section class="admin-section"><h2>${escapeHtml(comp.nom)}</h2>${blocsPhases}</section>`;
+    return `<section class="admin-section pf-section"><h2>${escapeHtml(comp.nom)}</h2>${blocsPhases}</section>`;
   }).join('');
 
   // Les cartes sont dans le DOM : on peut maintenant mesurer leur position
@@ -241,14 +241,69 @@ function renderBracket(titre, matchs) {
   }).join('');
 
   return `
-    <div class="poule-block">
+    <div class="poule-block pf-bloc pf-garde-titre">
       <h3 class="poule-block-title">${escapeHtml(titre)}</h3>
+      ${renderBracketMobile(titre, matchs, parTour, tours)}
       <div class="bracket-rounds">
         <svg class="bracket-connecteurs"></svg>
         ${colonnes}
       </div>
     </div>`;
 }
+
+// ============================================================
+// Affichage téléphone (≤ 760 px) : un tour à la fois, en cartes, choisi par
+// pastilles (le tableau avec ses traits de connexion reste réservé au PC).
+// Mêmes classes que la page Tournoi en direct (td-*).
+// ============================================================
+
+const tourMobileChoisi = {}; // « compétition|phase » -> tour affiché (gardé lors des mises à jour)
+
+function renderBracketMobile(titre, matchs, parTour, tours) {
+  const cle = `${matchs[0].tournoi_competition_id}|${matchs[0].phase}`;
+  const tourActif = tours.findIndex(t => parTour[t].some(m => statutMatch(m) !== 'Terminé'));
+  const defaut = tourActif >= 0 ? tourActif : tours.length - 1;
+  const choisi = tourMobileChoisi[cle] !== undefined && tourMobileChoisi[cle] < tours.length ? tourMobileChoisi[cle] : defaut;
+  const classeStatut = { 'Terminé': 'termine', 'En cours': 'en_cours', 'En attente': 'attente', 'À venir': 'a_venir' };
+
+  const puces = tours.map((t, i) => {
+    const nom = nomDuTour(parTour[t].length * 2);
+    return `<button type="button" class="td-puce ${i === choisi ? 'actif' : ''}" data-pfm-tour="${i}" data-pfm-cle="${escapeHtml(cle)}" aria-pressed="${i === choisi}">${escapeHtml(nom)}</button>`;
+  }).join('');
+
+  const listes = tours.map((t, i) => {
+    const nomTour = nomDuTour(parTour[t].length * 2);
+    const cartes = parTour[t].slice().sort((a, b) => a.numero - b.numero).map(m => {
+      const gagnant = matchWinnerId(m);
+      const st = classeStatut[statutMatch(m)];
+      const score = scoreResume(m);
+      const cote = (id) => `<div class="td-equipe ${gagnant && gagnant === id ? 'td-gagnant' : ''}">${escapeHtml(equipeLabel(id))}</div>`;
+      return `<article class="td-match td-match-${st}">
+        <header class="td-match-tete"><span class="td-match-libelle">#${m.numero} · ${escapeHtml(nomTour)}</span><span class="td-badge td-badge-${st}">${escapeHtml(statutMatch(m))}</span></header>
+        ${cote(m.equipe1_id)}${cote(m.equipe2_id)}
+        <footer class="td-match-pied"><span>${m.terrain && st !== 'a_venir' && st !== 'attente' ? `Terrain ${escapeHtml(String(m.terrain))}` : ''}</span><span class="td-score">${score === '—' ? '' : escapeHtml(score.replace(/, /g, '  '))}</span></footer>
+      </article>`;
+    }).join('');
+    return `<div class="pfm-tour" data-pfm-index="${i}" ${i === choisi ? '' : 'hidden'}>${cartes}</div>`;
+  }).join('');
+
+  return `<div class="pfm"><div class="td-puces" role="group" aria-label="Tour">${puces}</div>${listes}</div>`;
+}
+
+// Choix du tour (téléphone) : pas de rechargement, la sélection est mémorisée
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pfm-tour]');
+  if (!b) return;
+  const bloc = b.closest('.pfm');
+  const i = b.getAttribute('data-pfm-tour');
+  tourMobileChoisi[b.getAttribute('data-pfm-cle')] = Number(i);
+  bloc.querySelectorAll('[data-pfm-tour]').forEach(x => {
+    const actif = x === b;
+    x.classList.toggle('actif', actif);
+    x.setAttribute('aria-pressed', actif);
+  });
+  bloc.querySelectorAll('.pfm-tour').forEach(t => { t.hidden = t.getAttribute('data-pfm-index') !== i; });
+});
 
 // escapeHtml : fonction commune, définie dans auth.js
 
