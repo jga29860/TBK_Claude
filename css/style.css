@@ -2730,3 +2730,92 @@ html.td-sombre .td-puce.actif{ color:#fff; }
   body.tm-page #coursesTable td:nth-child(4){ white-space:nowrap; font-size:1.05rem; align-self:end; }
   body.tm-page #coursesTable td:nth-child(4)::before{ text-align:right; }
 }
+
+/* ============================================================
+   Affichage mobile — style « Tournoi en direct » sur TOUTES les pages
+   Mode Jour / Nuit (fond sombre, texte clair, vert), taille des textes
+   et bouton « Aa » flottant (js/theme-init.js + js/theme-mobile.js).
+   Téléphone uniquement (≤ 760 px) ; PC inchangé.
+   ============================================================ */
+.tm-fab, .tm-panneau{ display:none; }
+
+/* Palette nuit complétée (en plus du bloc « Mode sombre » plus haut) */
+html.td-sombre{
+  --c-fond-erreur:#4a2424; --c-texte-erreur:#ffb4ab; --c-fond-relance:#3d2c1b; --c-texte-relance:#ffc89a;
+  --c-fond-vert-clair:#1f3a26; --c-texte-vert-fonce:#8fe3a6; --c-ligne-jeune:#1d2c3a; --c-ligne-adulte:#3a2e1d;
+  --c-bordure-champ:#3f5a47; --c-bordure-groupe-cases:#34433a; --c-separateur-tableau:#2c382f; --c-fond-echange:#3a3417;
+  --c-fond-indisponible:#3a2e1d; --c-anniversaire-fond:#3a2e1d; --c-anniversaire-bordure:#7a5a30; --c-mail-non-lu:#1f2a22;
+  --c-fond-cloture:#2a332c; --c-texte-cloture:#c9d3cb; --c-bordure-attente:#8a5a2c;
+  --c-carte-rouge-fond:#3d2422; --c-carte-noire-fond:#2a332c; --c-carte-rouge-bordure:#7a3a35; --c-carte-noire-bordure:#4a564d; --c-carte-geante-bordure:#3a463d;
+  --c-like-bordure:#3f7a4f; --c-like-texte:#8fe3a6; --c-dislike-fond:#3d2422; --c-dislike-bordure:#7a3a35; --c-dislike-texte:#ffb4ab;
+  --c-coeur-fond:#3d2433; --c-coeur-bordure:#7a3a5c; --c-coeur-texte:#ff9cc8;
+}
+
+@media (max-width: 760px){
+  /* Taille des textes : tout le site est en rem */
+  html[data-tm-taille="-1"]{ font-size:90%; }
+  html[data-tm-taille="1"]{ font-size:112.5%; }
+  html[data-tm-taille="2"]{ font-size:125%; }
+  html[data-tm-taille="3"]{ font-size:140%; }
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+
+  /* Bouton flottant et panneau de réglages */
+  .tm-fab{
+    display:flex; align-items:center; justify-content:center; position:fixed; right:12px; bottom:calc(84px + env(safe-area-inset-bottom, 0px));
+    width:48px; height:48px; border-radius:50%; border:2px solid var(--white); background:var(--green); color:#fff;
+    font:800 1rem/1 var(--font-body); box-shadow:0 2px 10px rgba(0,0,0,0.3); z-index:900; cursor:pointer; padding:0;
+  }
+  .tm-fab.tm-cache{ display:none; }
+  .tm-panneau{
+    display:block; position:fixed; right:12px; bottom:calc(142px + env(safe-area-inset-bottom, 0px)); width:min(300px, calc(100vw - 24px));
+    background:var(--white); color:var(--ink); border:1px solid var(--border); border-radius:18px; padding:14px;
+    box-shadow:0 6px 24px rgba(0,0,0,0.3); z-index:901; font-family:var(--font-body);
+  }
+  .tm-panneau[hidden]{ display:none; }
+  .tm-panneau-titre{ font-weight:800; font-size:1rem; margin-bottom:10px; }
+  .tm-ligne{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .tm-etiquette{ font-size:0.82rem; font-weight:700; color:var(--ink-soft); min-width:48px; }
+  .tm-duo{ display:flex; align-items:center; gap:6px; flex:1; justify-content:flex-end; }
+  .tm-choix{
+    min-height:44px; min-width:44px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:var(--pale);
+    color:var(--ink); font:700 0.9rem var(--font-body); cursor:pointer;
+  }
+  .tm-choix.actif{ background:var(--green); border-color:var(--green); color:#06210f; }
+  .tm-choix:disabled{ opacity:0.4; }
+  .tm-taille-nom{ font-size:0.8rem; font-weight:700; min-width:70px; text-align:center; }
+  .tm-reinit{
+    width:100%; min-height:44px; border-radius:12px; border:1px solid var(--border); background:transparent; color:var(--ink-soft);
+    font:700 0.82rem var(--font-body); cursor:pointer;
+  }
+}
+/* Mode nuit : textes clairs sur fonds verts / sombres, et vert clair pour les titres */
+html.td-sombre{
+  --white:#1b231d !important; --ink:#eef3ee !important; --ink-soft:#b9c6bb !important; --border:#34433a !important;
+  --pale:#222d25 !important; --bg:#121814 !important; --dark:#8fe3a6 !important; --slate:#9cc3e6 !important;
+}
+html.td-sombre .site-header{ background:linear-gradient(90deg,#0a3d14,#00803b); color:#fff; }
+html.td-sombre .logo, html.td-sombre .logo-mark, html.td-sombre .main-nav a:hover, html.td-sombre .nav-auth-link:hover{ color:#fff; }
+html.td-sombre .main-nav a:hover{ border-color:#fff; }
+html.td-sombre .nav-toggle span{ background:#fff; }
+html.td-sombre .btn-primary, html.td-sombre .btn.is-active, html.td-sombre .filter-mode-btn.is-active,
+html.td-sombre .btn-ghost:hover, html.td-sombre .mail-dossier--actif, html.td-sombre .cal-add-btn:hover, html.td-sombre .cal-event:hover{ color:#06210f !important; }
+html.td-sombre .btn-primary:hover, html.td-sombre .mail-dossier--actif:hover{ background:#38c46c; border-color:#38c46c; }
+html.td-sombre .btn-ghost{ background:transparent; color:var(--dark); }
+html.td-sombre .btn-danger, html.td-sombre .absent-filter-btn.is-active{ color:#fff !important; }
+html.td-sombre .btn-on-dark{ background:#eef3ee; color:#0a3d14; }
+html.td-sombre .btn-outline-on-dark{ color:#fff; }
+html.td-sombre .light, html.td-sombre .countdown-num{ color:#fff; }
+html.td-sombre .tournoi{ background:#0e2a17; }
+html.td-sombre .site-footer{ border-top-color:var(--border); }
+html.td-sombre input, html.td-sombre select, html.td-sombre textarea{ background:#0f1511; color:var(--ink); border-color:var(--border); }
+html.td-sombre input::placeholder, html.td-sombre textarea::placeholder{ color:#7f8f83; }
+html.td-sombre a{ color:#8fe3a6; }
+html.td-sombre .btn, html.td-sombre .main-nav a, html.td-sombre .logo{ text-decoration:none; }
+html.td-sombre table.schedule th{ background:var(--pale); color:var(--ink); }
+html.td-sombre table.schedule td{ color:var(--ink); border-color:var(--border); }
+html.td-sombre img.logo-mark-img{ background:#fff; }
+/* Mode nuit : pastilles et pistes claires des pages Tournoi */
+html.td-sombre body.tm-page .section-eyebrow, html.td-sombre body.tm-page .poule-count, html.td-sombre body.tm-page #coursesTotal{ background:#1f3a26; color:#8fe3a6; }
+html.td-sombre body.tm-page .kpi-row::after{ background:linear-gradient(90deg, var(--green) var(--tm-p, 0%), #34433a var(--tm-p, 0%)); }
+html.td-sombre body.tm-page .statut-en-cours{ background:#1f3a26; color:#8fe3a6; }
+html.td-sombre body.tm-page .poste-inscrits-liste li{ background:var(--pale); }

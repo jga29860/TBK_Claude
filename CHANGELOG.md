@@ -1449,3 +1449,11 @@ Aucun script SQL à exécuter. Affichage mobile uniquement (≤ 760 px) ; aucune
 - Inscriptions : tuiles chiffrées + barre de remplissage (`--tm-p`), formulaire « Nouvelle inscription » replié sous un bandeau (`tournoi-mobile.js`, s'ouvre avec « Modifier »), classe `demandes-block--attente|refusee`.
 - Courses : carte par achat ; Bénévoles : postes en cartes, inscrits en pastilles ; formulaires de gestion repliés (`data-repliable-mobile`, `sections-repliables.js` ajouté aux deux pages).
 - `documentation.html` 6.10ter. Version des fichiers : `?v=20261012r`.
+
+## Affichage mobile : mode jour / nuit et taille du texte sur toutes les pages
+
+Aucun script SQL à exécuter. Téléphone uniquement (≤ 760 px) ; PC inchangé.
+
+**`js/theme-init.js`** (réglages appliqués avant l'affichage : mode nuit `td-sombre`, taille `data-tm-taille`, mémoire `tbk_td_sombre` partagée avec Tournoi en direct et `tbk_taille`), **`js/theme-mobile.js`** (nouveau : bouton « Aa » flottant + panneau Jour / Nuit, A− / A+, rétablir), **`css/style.css`** (palette nuit complétée, textes clairs sur fonds verts, tailles 90 à 140 % car tout le site est en rem, bouton et panneau), les 28 pages `.html` (balise `theme-mobile.js`).
+- Les boutons 🌙 propres à Tournoi en direct, Tournoi TBK et Émargement restent et se synchronisent.
+- `documentation.html` 6.12. Version des fichiers : `?v=20261012s`.
