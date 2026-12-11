@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tournoi TBK — TBK</title>
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
-<script src="js/theme-init.js?v=20261012n"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012n">
+<script src="js/theme-init.js?v=20261012o"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012o">
 </head>
 <body>
 
@@ -54,7 +54,10 @@
           <select name="format" id="sdFormatSelect">
             <option value="salade">Tournoi Salade (doubles tirés au sort à chaque tour)</option>
             <option value="poules">Tournoi Simple / Poules (simples, classement par poule)</option>
+            <option value="italienne">Ronde italienne (simples, tout le monde rencontre tout le monde)</option>
+            <option value="suisse">Ronde suisse (simples, rondes appariées selon le classement)</option>
           </select>
+          <small class="form-hint" id="sdFormatAide"></small>
         </label>
         <label>Nom
           <input type="text" name="nom" required maxlength="120" placeholder="Ex. Salade de Noël">
@@ -64,6 +67,9 @@
         </label>
         <label class="sd-champ-poules" hidden>Nombre de poules
           <input type="number" name="nb_poules" min="1" max="16" value="2">
+        </label>
+        <label class="sd-champ-suisse" hidden>Nombre de rondes
+          <input type="number" name="nb_rondes" min="1" max="30" value="5">
         </label>
         <label>Nombre de terrains
           <input type="number" name="nb_terrains" min="1" max="40" value="4" required>
@@ -218,16 +224,17 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012n"></script>
-<script src="js/tableaux-mobile.js?v=20261012n"></script>
-<script src="js/sections-repliables.js?v=20261012n"></script>
-<script src="js/supabase-config.js?v=20261012n"></script>
-<script src="js/visite-log.js?v=20261012n"></script>
-<script src="js/auth.js?v=20261012n"></script>
-<script src="js/theme.js?v=20261012n"></script>
-<script src="js/main.js?v=20261012n"></script>
-<script src="js/salade-tirage.js?v=20261012n"></script>
-<script src="js/tournoi-poules.js?v=20261012n"></script>
-<script src="js/salade.js?v=20261012n"></script>
+<script src="js/menu-mobile.js?v=20261012o"></script>
+<script src="js/tableaux-mobile.js?v=20261012o"></script>
+<script src="js/sections-repliables.js?v=20261012o"></script>
+<script src="js/supabase-config.js?v=20261012o"></script>
+<script src="js/visite-log.js?v=20261012o"></script>
+<script src="js/auth.js?v=20261012o"></script>
+<script src="js/theme.js?v=20261012o"></script>
+<script src="js/main.js?v=20261012o"></script>
+<script src="js/salade-tirage.js?v=20261012o"></script>
+<script src="js/tournoi-poules.js?v=20261012o"></script>
+<script src="js/tournoi-suisse.js?v=20261012o"></script>
+<script src="js/salade.js?v=20261012o"></script>
 </body>
 </html>

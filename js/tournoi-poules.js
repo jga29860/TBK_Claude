@@ -24,7 +24,9 @@
 
 const tp = { pouleAjout: null };
 
-function tpNbPoules() { return Math.max(1, (sd.tournoi && sd.tournoi.nb_poules) || 1); }
+function tpNbPoules() { return tpItalienne() ? 1 : Math.max(1, (sd.tournoi && sd.tournoi.nb_poules) || 1); }
+/** Ronde italienne : un seul groupe, tout le monde rencontre tout le monde (même moteur que les poules, une seule poule). */
+function tpItalienne() { return !!sd.tournoi && sd.tournoi.format === 'italienne'; }
 function tpJoueursPoule(p) {
   return sd.joueurs.filter(j => j.poule === p).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 }
@@ -183,8 +185,8 @@ function tpRendre() {
   let html = '';
   if (sd.gestion) {
     html += `<section class="admin-section">
-      <h2>Participants par poule <span class="count-badge">(${sd.joueurs.length})</span></h2>
-      <p class="form-hint">Prénom uniquement. Ajoutez les participants dans chaque poule (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), déplacez-les d'une poule à l'autre si besoin, puis générez les matchs. Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
+      <h2>${tpItalienne() ? 'Participants' : 'Participants par poule'} <span class="count-badge">(${sd.joueurs.length})</span></h2>
+      <p class="form-hint">Prénom uniquement. ${tpItalienne() ? 'Ajoutez les participants (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), puis générez les matchs : chacun rencontrera une fois tous les autres.' : 'Ajoutez les participants dans chaque poule (un prénom, ou plusieurs séparés par des virgules, puis Entrée ou « Ajouter »), déplacez-les d\'une poule à l\'autre si besoin, puis générez les matchs.'} Deux participants ne peuvent pas avoir le même prénom : ajoutez une initiale (« Julien B. »).</p>
       <div class="tp-poules-grille">
         ${Array.from({ length: nb }, (_, i) => tpHtmlPouleParticipants(i + 1, editable)).join('')}
         ${sansPoule.length ? tpHtmlPouleParticipants(null, editable, sansPoule) : ''}
@@ -193,7 +195,7 @@ function tpRendre() {
         ${editable ? `<button type="button" class="btn btn-primary btn-small" data-tp-generer="1">${totalMatchs ? 'Compléter les matchs' : 'Générer les matchs'}${aCreer ? ` (${aCreer} à créer)` : ''}</button>` : ''}
       </div>
       <p class="form-hint" id="tpHint">${totalMatchs
-        ? (aCreer ? `${aCreer} rencontre${aCreer > 1 ? 's' : ''} manquante${aCreer > 1 ? 's' : ''} (participant ajouté ou déplacé) : cliquez sur « Compléter les matchs ».` : 'Toutes les rencontres sont créées : chaque joueur rencontre une fois chacun des autres joueurs de sa poule.')
+        ? (aCreer ? `${aCreer} rencontre${aCreer > 1 ? 's' : ''} manquante${aCreer > 1 ? 's' : ''} (participant ajouté ou déplacé) : cliquez sur « Compléter les matchs ».` : (tpItalienne() ? 'Toutes les rencontres sont créées : chaque participant rencontre une fois tous les autres.' : 'Toutes les rencontres sont créées : chaque joueur rencontre une fois chacun des autres joueurs de sa poule.'))
         : (aCreer ? `${aCreer} match${aCreer > 1 ? 's' : ''} à générer.` : 'Ajoutez au moins 2 participants dans une poule pour générer les matchs.')}</p>
     </section>`;
   }
@@ -202,7 +204,7 @@ function tpRendre() {
     html += `<section class="admin-section tp-moi">
       <label>Mes matchs
         <select id="tpMoiSelect"><option value="">Choisir mon prénom…</option>
-          ${sd.joueurs.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(j => `<option value="${j.id}" ${j.id === moi ? 'selected' : ''}>${escapeHtml(j.nom)}${j.poule ? ` (poule ${j.poule})` : ''}</option>`).join('')}
+          ${sd.joueurs.slice().sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(j => `<option value="${j.id}" ${j.id === moi ? 'selected' : ''}>${escapeHtml(j.nom)}${j.poule && !tpItalienne() ? ` (poule ${j.poule})` : ''}</option>`).join('')}
         </select>
       </label>
       <div id="tpMesMatchs">${tpHtmlMesMatchs(moi)}</div>
@@ -232,14 +234,14 @@ function tpHtmlOrdre(editable, moi) {
     <p class="form-hint">Toutes poules confondues, ${t} terrain${t > 1 ? 's' : ''} : ${o.nbCreneaux} créneau${o.nbCreneaux > 1 ? 'x' : ''} au total. L'ordre se met à jour après chaque score : un match plus loin dans la liste remonte dès que ses deux joueurs sont libres, pour occuper tous les terrains.</p>
     ${o.maintenant.length ? `<div class="tp-maintenant">
       <h3>▶ À jouer maintenant <span class="count-badge">(${o.maintenant.length}/${t} terrain${t > 1 ? 's' : ''})</span></h3>
-      ${o.maintenant.map((m, i) => tpHtmlMatch(m, editable, moi, { etiquette: `Terrain ${i + 1}`, poule: true })).join('')}
+      ${o.maintenant.map((m, i) => tpHtmlMatch(m, editable, moi, { etiquette: `Terrain ${i + 1}`, poule: !tpItalienne() })).join('')}
     </div>` : `<p class="tp-tout-joue">✅ Tous les matchs sont joués.</p>`}
     ${o.groupes.length ? `<div class="tp-ensuite"><h3>Ensuite</h3>
       ${o.groupes.map((g, i) => `<div class="tp-ronde"><div class="tp-ronde-titre">Créneau ${i + 2}</div>
-        ${g.matchs.map(m => tpHtmlMatch(m, editable, moi, { poule: true })).join('')}</div>`).join('')}
+        ${g.matchs.map(m => tpHtmlMatch(m, editable, moi, { poule: !tpItalienne() })).join('')}</div>`).join('')}
     </div>` : ''}
     ${o.termines.length ? `<details class="tp-matchs"><summary>Matchs terminés (${o.termines.length})</summary>
-      ${o.termines.map(m => tpHtmlMatch(m, editable, moi, { poule: true })).join('')}
+      ${o.termines.map(m => tpHtmlMatch(m, editable, moi, { poule: !tpItalienne() })).join('')}
     </details>` : ''}
   </section>`;
 }
@@ -250,7 +252,7 @@ function tpHtmlPouleParticipants(p, editable, liste) {
   const options = (actuelle) => `<option value="">— déplacer —</option>` + Array.from({ length: nb }, (_, i) => i + 1)
     .filter(x => x !== actuelle).map(x => `<option value="${x}">Poule ${x}</option>`).join('');
   return `<div class="tp-poule-carte ${p === null ? 'tp-sans-poule' : ''}">
-    <h3>${p === null ? 'Sans poule' : `Poule ${p}`} <span class="count-badge">(${joueurs.length})</span></h3>
+    <h3>${p === null ? 'Sans poule' : (tpItalienne() ? 'Participants' : `Poule ${p}`)} <span class="count-badge">(${joueurs.length})</span></h3>
     <ul class="tp-participants">
       ${joueurs.map(j => j.retire ? `<li data-joueur="${j.id}" class="tp-li-forfait">
         <span class="tp-prenom">${escapeHtml(j.nom)}</span>
@@ -258,7 +260,7 @@ function tpHtmlPouleParticipants(p, editable, liste) {
         ${editable ? `<button type="button" class="btn btn-ghost btn-small" data-tp-reintegrer="${j.id}">Réintégrer</button>` : ''}
       </li>` : `<li data-joueur="${j.id}">
         <span class="tp-prenom">${escapeHtml(j.nom)}</span>
-        ${editable ? `<select class="tp-deplacer" aria-label="Déplacer ${escapeHtml(j.nom)} dans une autre poule">${options(p)}</select>
+        ${editable && nb > 1 ? `<select class="tp-deplacer" aria-label="Déplacer ${escapeHtml(j.nom)} dans une autre poule">${options(p)}</select>
         <button type="button" class="tp-retirer" data-tp-retirer="${j.id}" aria-label="Retirer ${escapeHtml(j.nom)}" title="Retirer (forfait s'il a déjà joué)">✕</button>` : ''}
       </li>`).join('') || '<li class="tp-vide">Aucun participant</li>'}
     </ul>
@@ -301,7 +303,7 @@ function tpHtmlPoule(p, editable, moi) {
   matchs.forEach(m => { (rondes[m.ronde || 0] = rondes[m.ronde || 0] || []).push(m); });
   const termineP = matchs.length && joues === matchs.length;
   return `<section class="admin-section tp-poule">
-    <h2>Poule ${p} <span class="count-badge">${matchs.length ? `(${joues}/${matchs.length} matchs joués)` : ''}</span></h2>
+    <h2>${tpItalienne() ? 'Classement général' : `Poule ${p}`} <span class="count-badge">${matchs.length ? `(${joues}/${matchs.length} matchs joués)` : ''}</span></h2>
     ${cl.length ? `<div class="table-wrap">
       <table class="schedule tp-classement">
         <thead><tr><th>#</th><th>Joueur</th><th title="Matchs joués">J</th><th title="Victoires">V</th><th title="Défaites">D</th><th title="Points marqués">Pts +</th><th title="Points encaissés">Pts −</th><th title="Différence">Diff.</th></tr></thead>
@@ -312,7 +314,7 @@ function tpHtmlPoule(p, editable, moi) {
           <td>${l.diff > 0 ? '+' : ''}${l.diff}</td></tr>`).join('')}</tbody>
       </table></div>` : '<p class="form-hint">Aucun participant dans cette poule.</p>'}
     ${matchs.length ? `<details class="tp-matchs">
-      <summary>Matchs de la poule ${p}</summary>
+      <summary>${tpItalienne() ? 'Matchs par ronde' : `Matchs de la poule ${p}`}</summary>
       ${Object.keys(rondes).map(Number).sort((a, b) => a - b).map((r, i) => `<div class="tp-ronde">
         <div class="tp-ronde-titre">${r ? `Ronde ${i + 1}` : 'Matchs'}</div>
         ${rondes[r].map(m => tpHtmlMatch(m, editable, moi)).join('')}
@@ -349,7 +351,7 @@ function tpHtmlMesMatchs(moi) {
   const cl = j.poule ? tpClassement(j.poule) : [];
   const rang = cl.findIndex(l => l.id === moi);
   const l = cl[rang];
-  return `<p class="form-hint">${j.poule ? `Poule ${j.poule}` : 'Pas encore dans une poule'}${l ? ` · ${rang + 1}<sup>${rang === 0 ? 'er' : 'e'}</sup> sur ${cl.length} · ${l.victoires} victoire${l.victoires > 1 ? 's' : ''}, ${l.defaites} défaite${l.defaites > 1 ? 's' : ''}, différence ${l.diff > 0 ? '+' : ''}${l.diff}` : ''}</p>
+  return `<p class="form-hint">${tpItalienne() ? 'Classement général' : (j.poule ? `Poule ${j.poule}` : 'Pas encore dans une poule')}${l ? ` · ${rang + 1}<sup>${rang === 0 ? 'er' : 'e'}</sup> sur ${cl.length} · ${l.victoires} victoire${l.victoires > 1 ? 's' : ''}, ${l.defaites} défaite${l.defaites > 1 ? 's' : ''}, différence ${l.diff > 0 ? '+' : ''}${l.diff}` : ''}</p>
     ${prochain}
     ${mes.length ? `<p><strong>${j.retire ? 'Forfait déclaré' : restants.length ? `${restants.length} match${restants.length > 1 ? 's' : ''} à jouer` : 'Tous vos matchs sont joués'}</strong></p>
       ${mes.map(m => tpHtmlMatch(m, false, moi)).join('')}` : '<p class="form-hint">Vos matchs apparaîtront ici dès qu\'ils seront générés.</p>'}`;

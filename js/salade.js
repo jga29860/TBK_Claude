@@ -30,8 +30,10 @@ const sd = {
   minuterie: null
 };
 
-const SD_TYPES = { salade: 'Tournoi Salade', poules: 'Tournoi Simple / Poules' };
-function sdFormat(t) { return (t && t.format) === 'poules' ? 'poules' : 'salade'; }
+const SD_TYPES = { salade: 'Tournoi Salade', poules: 'Tournoi Simple / Poules', italienne: 'Ronde italienne', suisse: 'Ronde suisse' };
+function sdFormat(t) { const f = t && t.format; return SD_TYPES[f] ? f : 'salade'; }
+/** Types en simple, gérés par js/tournoi-poules.js (poules, ronde italienne) ou js/tournoi-suisse.js (ronde suisse). */
+function sdEstEnSimple(t) { return sdFormat(t) !== 'salade'; }
 function sdParams() { return new URLSearchParams(window.location.search); }
 function sdJoueur(id) { return sd.joueurs.find(j => j.id === id); }
 function sdNom(id) { const j = sdJoueur(id); return j ? j.nom : '(joueur retiré)'; }
@@ -109,7 +111,7 @@ async function initSalade() {
   renderChoixTournoi(visibles, choisi);
   if (!choisi) {
     document.getElementById('sdAucunTournoi').hidden = false;
-    if (sd.gestion) document.getElementById('sdAucunTournoi').querySelector('p').textContent = 'Créez votre premier tournoi avec le bouton « Nouveau tournoi » (Tournoi Salade ou Tournoi Simple / Poules).';
+    if (sd.gestion) document.getElementById('sdAucunTournoi').querySelector('p').textContent = 'Créez votre premier tournoi avec le bouton « Nouveau tournoi » (Tournoi Salade, Simple / Poules, Ronde italienne ou Ronde suisse).';
     return;
   }
   await selectionnerTournoi(choisi.id);
@@ -168,10 +170,11 @@ async function chargerDonnees() {
 function renderTout() {
   if (!sd.tournoi) return;
   renderBandeau();
-  const poules = sdFormat(sd.tournoi) === 'poules';
-  document.getElementById('sdSaladeZone').hidden = poules;
-  document.getElementById('tpContenu').hidden = !poules;
-  if (poules) { tpRendre(); return; }
+  const enSimple = sdEstEnSimple(sd.tournoi);
+  document.getElementById('sdSaladeZone').hidden = enSimple;
+  document.getElementById('tpContenu').hidden = !enSimple;
+  if (sdFormat(sd.tournoi) === 'suisse') { swRendre(); return; }
+  if (enSimple) { tpRendre(); return; }
   renderJoueurs();
   renderTourCourant();
   renderMesMatchs();
@@ -182,16 +185,20 @@ function renderTout() {
 function renderBandeau() {
   const t = sd.tournoi;
   document.getElementById('pageTitle').textContent = `Tournoi TBK — ${t.nom}`;
-  document.getElementById('pageSurtitre').textContent = sdFormat(t) === 'poules'
-    ? 'Tournoi Simple / Poules — chaque joueur rencontre une fois chaque adversaire de sa poule'
-    : 'Tournoi Salade — partenaires tirés au sort à chaque tour';
+  document.getElementById('pageSurtitre').textContent = {
+    poules: 'Tournoi Simple / Poules — chaque joueur rencontre une fois chaque adversaire de sa poule',
+    italienne: 'Ronde italienne — chaque participant rencontre une fois tous les autres',
+    suisse: `Ronde suisse — ${t.nb_rondes || 5} rondes, chacun affronte des joueurs de même niveau de points`,
+    salade: 'Tournoi Salade — partenaires tirés au sort à chaque tour'
+  }[sdFormat(t)];
   document.getElementById('sdTitre').innerHTML = `${escapeHtml(t.nom)} <span class="statut-badge sd-badge-type">${escapeHtml(SD_TYPES[sdFormat(t)])}</span> ${t.statut === 'termine' ? '<span class="statut-badge sd-badge-termine">Terminé</span>' : '<span class="statut-badge sd-badge-en-cours">En cours</span>'}`;
   const presents = sd.joueurs.filter(j => j.present).length;
-  if (sdFormat(t) === 'poules') {
+  if (sdEstEnSimple(t)) {
     const joues = sd.matchs.filter(sdScoreSaisi).length;
     document.getElementById('sdResume').textContent = [
       t.date_tournoi ? sdDateLisible(t.date_tournoi) : '',
-      `${t.nb_poules} poule${t.nb_poules > 1 ? 's' : ''}`,
+      sdFormat(t) === 'poules' ? `${t.nb_poules} poule${t.nb_poules > 1 ? 's' : ''}` : '',
+      sdFormat(t) === 'suisse' ? `ronde ${Math.min(sd.tours.length, t.nb_rondes || 5)} sur ${t.nb_rondes || 5}` : '',
       `${t.nb_terrains} terrain${t.nb_terrains > 1 ? 's' : ''}`,
       `${sd.joueurs.length} participant${sd.joueurs.length > 1 ? 's' : ''}`,
       `matchs en simple, en ${t.points_par_match} points`,
@@ -437,10 +444,18 @@ function bindSalade() {
 /** Formulaire : champs propres au type de tournoi choisi. */
 function sdMajChampsFormat() {
   const form = document.getElementById('sdTournoiForm');
-  const poules = form.format.value === 'poules';
-  form.querySelectorAll('.sd-champ-salade').forEach(el => { el.hidden = poules; });
-  form.querySelectorAll('.sd-champ-poules').forEach(el => { el.hidden = !poules; });
-  form.nom.placeholder = poules ? 'Ex. Tournoi simple du jeudi' : 'Ex. Salade de Noël';
+  const f = form.format.value;
+  form.querySelectorAll('.sd-champ-salade').forEach(el => { el.hidden = f !== 'salade'; });
+  form.querySelectorAll('.sd-champ-poules').forEach(el => { el.hidden = f !== 'poules'; });
+  form.querySelectorAll('.sd-champ-suisse').forEach(el => { el.hidden = f !== 'suisse'; });
+  form.nom.placeholder = { poules: 'Ex. Tournoi simple du jeudi', italienne: 'Ex. Ronde italienne de rentrée', suisse: 'Ex. Ronde suisse du vendredi', salade: 'Ex. Salade de Noël' }[f];
+  const aide = document.getElementById('sdFormatAide');
+  if (aide) aide.textContent = {
+    salade: 'Doubles tirés au sort à chaque tour, classement individuel.',
+    poules: 'Simples : les joueurs sont répartis en poules ; chacun rencontre une fois chaque adversaire de sa poule.',
+    italienne: 'Simples : un seul groupe ; chaque participant rencontre une fois tous les autres (tout le monde contre tout le monde).',
+    suisse: 'Simples : nombre de rondes fixé ; à chaque ronde, les joueurs de même niveau de points s\'affrontent, sans se rencontrer deux fois si possible.'
+  }[f];
 }
 
 function ouvrirFormTournoi(t) {
@@ -451,6 +466,7 @@ function ouvrirFormTournoi(t) {
   form.format.value = sdFormat(t);
   form.format.disabled = !!t; // le type ne change plus une fois le tournoi créé
   form.nb_poules.value = t && t.nb_poules ? t.nb_poules : 2;
+  form.nb_rondes.value = t && t.nb_rondes ? t.nb_rondes : 5;
   sdMajChampsFormat();
   form.nom.value = t ? t.nom : '';
   form.date_tournoi.value = t && t.date_tournoi ? t.date_tournoi : '';
@@ -477,10 +493,15 @@ async function enregistrerTournoi(e) {
     equilibrer_niveaux: form.equilibrer_niveaux.checked,
     simples: form.simples.checked
   };
-  if (form.format.value === 'poules') {
+  const formatChoisi = sd.tournoiEnEdition ? sdFormat(sd.tournoiEnEdition) : form.format.value;
+  if (formatChoisi === 'poules') {
     donnees.nb_poules = Math.min(16, Math.max(1, parseInt(form.nb_poules.value, 10) || 1));
   }
-  if (!sd.tournoiEnEdition && form.format.value === 'poules') donnees.format = 'poules';
+  if (formatChoisi === 'italienne' && !sd.tournoiEnEdition) donnees.nb_poules = 1; // un seul groupe
+  if (formatChoisi === 'suisse') {
+    donnees.nb_rondes = Math.min(30, Math.max(1, parseInt(form.nb_rondes.value, 10) || 5));
+  }
+  if (!sd.tournoiEnEdition && formatChoisi !== 'salade') donnees.format = formatChoisi;
   if (!donnees.nom) { hint.textContent = 'Le nom est obligatoire.'; return; }
   hint.textContent = 'Enregistrement…';
   let res;
@@ -489,6 +510,10 @@ async function enregistrerTournoi(e) {
   } else {
     const { data: { session } } = await sbClient.auth.getSession();
     res = await sbClient.from('salade_tournois').insert({ ...donnees, created_by: session ? session.user.id : null }).select().single();
+  }
+  if (res.error && /nb_rondes|salade_tournois_format_check/i.test(res.error.message || '')) {
+    hint.textContent = 'La ronde italienne et la ronde suisse nécessitent la mise à jour de la base : exécutez supabase/migration_tournoi_tbk_rondes.sql dans Supabase. Message technique : ' + res.error.message;
+    return;
   }
   if (res.error && /column .*(format|nb_poules)|(format|nb_poules).*schema cache/i.test(res.error.message || '')) {
     hint.textContent = 'Le Tournoi Simple / Poules nécessite la mise à jour de la base : exécutez supabase/migration_tournoi_tbk_poules.sql dans Supabase.';
