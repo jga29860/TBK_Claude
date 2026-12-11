@@ -2266,6 +2266,113 @@ html.td-sombre .td-puce.actif{ color:#fff; }
 .form-check{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; font-weight:600; cursor:pointer; }
 .form-check input[type="checkbox"]{ width:20px; height:20px; margin-top:2px; flex-shrink:0; }
 
+/* ============================================================
+   Tournoi TBK (salade.html) — style de l'application mobile de Badzooka :
+   cartes arrondies à bande de couleur d'état, barre de progression, onglets
+   (téléphone), scores avec boutons − / + de 44 px, classements lisibles, mode sombre.
+   Salade, Simple / Poules, Ronde italienne et Ronde suisse.
+   ============================================================ */
+.sd-pas, .sd-onglets, .sd-theme{ display:none; }
+.sd-pasrang{ display:contents; }
+.sd-progres{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+.sd-progres[hidden]{ display:none; }
+.sd-barre{ flex:1; height:10px; border-radius:99px; background: var(--c-filet); overflow:hidden; }
+.sd-barre i{ display:block; height:100%; width:0; border-radius:99px; background: var(--c-vert-statut); transition:width .25s; }
+.sd-progres span{ font-size:0.85rem; font-weight:700; color: var(--ink-soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* Cartes de match : bande de couleur selon l'état (orange : à jouer ou en cours, vert : terminé) */
+.sd-terrain, .tp-match{ border-radius:14px; box-shadow: inset 5px 0 0 var(--c-paiement); }
+.sd-terrain-fini, .tp-match-fini{ box-shadow: inset 5px 0 0 var(--c-vert-statut); background: var(--white); }
+.tp-match{ box-shadow: inset 5px 0 0 var(--border); }
+.tp-maintenant .tp-match{ box-shadow: inset 5px 0 0 var(--c-paiement); }
+.sw-matchs .tp-match{ box-shadow: inset 5px 0 0 var(--c-paiement); }
+.tp-match-fini, .tp-maintenant .tp-match-fini, .sw-matchs .tp-match-fini{ box-shadow: inset 5px 0 0 var(--c-vert-statut); }
+.sw-classement table.tp-classement th:nth-child(n), .sw-classement table.tp-classement td:nth-child(n){ display:table-cell; }
+@media (max-width: 760px){
+  /* En-tête de page et choix du tournoi plus compacts */
+  #pageSurtitre{ display:none; }
+  #pageTitle{ font-size:1.35rem; margin-bottom:10px; }
+  #sdChoixSection.admin-section{ padding:10px 12px; border-radius:16px; margin-bottom:10px; }
+  #sdChoixSection > h2{ display:none; }
+  #sdChoixSection .sd-choix{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:end; margin:0; }
+  #sdChoixSection .sd-choix label{ min-width:0; font-size:0.78rem; }
+  #sdChoixSection .sd-choix .btn{ margin:0; white-space:nowrap; }
+
+  /* Bandeau du tournoi */
+  .sd-bandeau.admin-section{ padding:14px 16px; border-radius:18px; }
+  .sd-bandeau h2{ font-size:1.3rem; }
+  .sd-bandeau-ligne{ position:relative; }
+  .sd-theme{ display:grid; place-items:center; position:absolute; top:-2px; right:0; width:44px; height:44px; border-radius:12px; border:1.5px solid var(--border); background: var(--white); font-size:1.2rem; cursor:pointer; }
+  .sd-bandeau .sd-badge-type, .sd-bandeau .statut-badge{ font-size:0.78rem; }
+  #sdActionsTournoi .btn{ min-height:44px; }
+  .sd-qr img{ width:84px; height:84px; }
+  .sd-qr .form-hint{ display:none; }
+  .sd-qr{ gap:12px; }
+  #sdContenu .inscriptions-actions{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 8px; }
+  #sdContenu .inscriptions-actions .btn{ flex:1 1 auto; margin:0; }
+
+  /* Onglets */
+  .sd-onglets{ display:flex; gap:8px; position:sticky; top:68px; z-index:20; margin:0 0 10px; padding:8px 0; overflow-x:auto; background: var(--bg); scrollbar-width:none; }
+  .sd-onglets::-webkit-scrollbar{ display:none; }
+  .sd-onglets[hidden]{ display:none; }
+  .sd-onglet-cache{ display:none !important; }
+
+  /* Sections à plat : le contenu est fait de cartes */
+  #sdContenu .admin-section:not(.sd-bandeau){ padding:0; border:0; background:none; box-shadow:none; margin-bottom:6px; }
+  #sdContenu .admin-section:not(.sd-bandeau) > h2{ font-size:1.15rem; margin:12px 0 8px; }
+  #sdContenu .tp-poule, #sdContenu .sw-classement{ margin-bottom:10px; }
+  .tp-aller-scores{ display:none !important; }
+
+  /* Cartes de match */
+  .sd-terrain, .tp-match{ padding:12px 14px 12px 18px; }
+  .tp-match{ flex-direction:column; align-items:stretch; gap:8px; }
+  .tp-affiche{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+  .tp-affiche .tp-tag{ margin-bottom:2px; }
+  .tp-joueur, .sd-paire{ display:block; width:100%; padding:8px 10px; border-radius:10px; font-size:1rem; box-sizing:border-box; }
+  .tp-contre, .sd-contre{ display:none; }
+  .tp-tag{ font-size:0.78rem; }
+  .sd-terrain-titre{ font-size:0.9rem; }
+  .tp-score, .sd-score{ font-size:1.2rem; }
+
+  /* Scores : − / + de part et d'autre d'une case de 56 px */
+  .tp-saisie, .sd-score-saisie{ display:flex; flex-direction:column; align-items:stretch; gap:8px; margin-top:8px; }
+  .sd-pasrang{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+  .sd-pasrang[data-nom]::before{ content:attr(data-nom); flex:0 0 100%; font-size:0.9rem; font-weight:800; color: var(--ink); line-height:1.3; }
+  /* Carte avec saisie : le nom est affiché au-dessus de chaque case (pas de doublon) */
+  .tp-match:has(.tp-saisie) .tp-joueur, .tp-match:has(.tp-saisie) .tp-contre,
+  .sd-terrain:has(.sd-score-saisie) .sd-paire, .sd-terrain:has(.sd-score-saisie) .sd-contre{ display:none; }
+  .sd-pas{ display:block; flex:0 0 44px; width:44px; height:48px; padding:0; border-radius:12px; border:1.5px solid var(--border); background: var(--pale); color: var(--ink); font-family: var(--font-body); font-size:1.4rem; font-weight:800; line-height:1; cursor:pointer; }
+  .sd-pas:active{ background: var(--c-fond-valide); }
+  .tp-saisie input, .sd-score-saisie input{ flex:1 1 0; min-width:0; width:auto; height:56px; padding:0; font-size:1.5rem; font-weight:800; border-width:2px; border-radius:12px; }
+  .sd-tiret{ display:none; }
+  .tp-saisie .btn, .sd-score-saisie .btn{ width:100%; min-height:52px; font-weight:800; font-size:1rem; }
+
+  /* Classements : lignes de 44 px, podium repéré */
+  #sdClassementTable, table.tp-classement{ font-size:0.9rem; }
+  #sdClassementTable td, table.tp-classement td{ padding:11px 6px; }
+  #sdClassementTable tbody tr:nth-child(-n+3) td:first-child, table.tp-classement tbody tr:nth-child(-n+3) td:first-child{ box-shadow: inset 4px 0 0 var(--c-vert-statut); font-weight:800; }
+  .sw-classement table.tp-classement{ font-size:0.82rem; }
+  .sw-classement table.tp-classement th, .sw-classement table.tp-classement td{ padding:10px 3px; }
+  .sw-classement table.tp-classement th:nth-child(2), .sw-classement table.tp-classement td:nth-child(2){ min-width:84px; }
+  #sdContenu .table-wrap{ border-radius:14px; }
+
+  /* Participants et formulaires */
+  .tp-participants li{ min-height:52px; }
+  .sw-participants .sd-case{ min-height:44px; }
+  .tp-ajout{ gap:8px; }
+  #sdContenu .btn-small{ min-height:44px; }
+  .sd-form-grille input, .sd-form-grille select{ min-height:44px; font-size:1rem; }
+  .sd-choix select{ min-height:48px; }
+
+  /* Mode sombre (même mémoire que Tournoi en direct) */
+  html.td-sombre #sdContenu input, html.td-sombre #sdContenu select, html.td-sombre #sdContenu textarea,
+  html.td-sombre .sd-form-grille input, html.td-sombre .sd-form-grille select{ background:#0f1511; color: var(--ink); }
+  html.td-sombre .sd-pas{ background: var(--c-fond-neutre); }
+  html.td-sombre #sdContenu .form-hint, html.td-sombre #sdChoixSection .form-hint{ color: var(--ink-soft); }
+  html.td-sombre #sdContenu .btn-danger{ color:#fff; }
+  html.td-sombre #sdContenu .btn-primary{ color:#06210f; }
+  html.td-sombre #sdContenu .tp-tag-terrain{ color:#06210f; }
+}
+
 /* Planning sur téléphone : cartes de match lisibles dès l'état replié (équipes, terrain, scores,
    statut en couleur, « Lancer » visible), bandeau du haut allégé, cibles tactiles de 44 px.
    Mêmes teintes d'état que Tournoi en direct. Le PC reste inchangé. */
