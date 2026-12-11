@@ -1407,3 +1407,14 @@ Aucun script SQL à exécuter : aucune table ni colonne ajoutée, lecture seule 
 - Poules : pastilles de compétition et de poule (`renderPuces`, pilotent les listes déroulantes existantes) ; carte par poule avec avancement, classement toujours visible (J, Pts, Sets, +/−, repère Principale / Consolante) et légende ; matchs de la poule en cartes (`renderPouleMobile`).
 - Phase finale : un tour à la fois choisi par pastilles, positionné sur le tour en cours, matchs en cartes (`renderBracketMobile`) ; le tour choisi survit à l'actualisation automatique de 20 s ; le tableau avec traits de connexion reste réservé au PC.
 - `documentation.html` 6.6 et 6.9 mises à jour. Version des fichiers : `?v=20261012n`.
+
+## Tournoi TBK : Ronde italienne et Ronde suisse
+
+**Script SQL à exécuter dans Supabase : `supabase/migration_tournoi_tbk_rondes.sql`** (une fois, ré-exécutable). Il autorise les types `italienne` et `suisse` dans `salade_tournois.format` et ajoute la colonne `nb_rondes` (5 par défaut). Aucune table créée, aucune donnée existante modifiée. Tant qu'il n'est pas exécuté, la création d'un de ces tournois affiche un message qui renvoie vers ce script ; les tournois Salade et Simple / Poules ne sont pas concernés.
+
+Deux nouveaux types de tournoi, en simple, dans « + Nouveau tournoi » de la page Tournoi TBK :
+- **Ronde italienne** (`js/tournoi-poules.js`, `tpItalienne`) : tout le monde rencontre tout le monde dans un seul groupe ; même moteur que le Tournoi Simple / Poules avec une seule poule (matchs en rondes, ordre sur les terrains, classement général).
+- **Ronde suisse** (`js/tournoi-suisse.js`, nouveau) : nombre de rondes fixé ; appariements par niveau de points sans revanche si possible (`swAppairer`, retour arrière avec repli en autorisant une revanche), ronde 1 au hasard, joueur exempt = le moins bien classé n'ayant pas encore été exempt (1 point) ; classement : points, Buchholz, différence, points marqués (`swClassement`) ; rondes stockées dans `salade_tours` (repos = exempt) et `salade_matchs` (colonne `ronde`) ; terrains calculés à l'affichage. Retraits, forfaits, saisie des scores et « Mes matchs » partagent le code des poules.
+- `js/salade.js` : types, formulaire (aide, nombre de rondes), bandeau, message de migration manquante ; `salade.html` : nouvelles options et champ.
+- Vérifié en navigateur sur simulations (12 configurations de 2 à 30 joueurs : aucune revanche, aucun joueur deux fois dans une ronde, jamais plus d'un exempt par joueur) et sur la page avec une base simulée.
+- `documentation.html` 6.11ter. Version des fichiers : `?v=20261012o`.

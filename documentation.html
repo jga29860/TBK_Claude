@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012n"></script>
-<link rel="stylesheet" href="css/style.css?v=20261012n">
+<script src="js/theme-init.js?v=20261012o"></script>
+<link rel="stylesheet" href="css/style.css?v=20261012o">
 </head>
 <body>
 
@@ -495,7 +495,7 @@
       </ul>
       <p><strong>Pages publiques du tournoi sur téléphone</strong> (Phase Poule, Phase finale, inscription publique, bénévoles) : boutons et champs d'au moins 44 px de haut et texte de saisie à 16 px (plus de zoom automatique de l'iPhone).</p>
 
-      <h3 class="admin-subheading">6.11 Tournoi TBK (salade.html) — Tournoi Salade et Tournoi Simple / Poules</h3>
+      <h3 class="admin-subheading">6.11 Tournoi TBK (salade.html) — Tournoi Salade, Tournoi Simple / Poules, Ronde italienne et Ronde suisse</h3>
       <p>La page <strong>Tournoi TBK</strong> (menu Tournoi → « Tournoi TBK (salade, simple / poules) », ancienne page « Tournoi salade », même adresse : les QR codes déjà imprimés restent valables) regroupe deux types de tournois internes, choisis à la création avec « + Nouveau tournoi » → <strong>Type de tournoi</strong> : <strong>Tournoi Salade</strong> (ci-dessous) ou <strong>Tournoi Simple / Poules</strong> (6.11bis). Le type est affiché dans la liste des tournois et dans le bandeau ; il ne peut plus être changé une fois le tournoi créé. Les tournois salade existants restent des Tournois Salade.</p>
       <h4>Tournoi Salade</h4>
       <p>Tournoi à la mêlée, idéal pour les soirées et animations du club : chaque joueur s'inscrit seul et, à chaque tour, le site forme de nouveaux doubles au hasard, les place sur les terrains et tient un classement individuel. Ce module est <strong>totalement indépendant du tournoi classique</strong> (ses propres tables <code>salade_*</code>) : il peut se dérouler en même temps qu'un tournoi en cours, sans interaction.</p>
@@ -553,6 +553,15 @@
         <li><strong>Saisie des scores sur téléphone</strong> : il faut être connecté avec un profil organisateur et être en mode gestion. Le QR code et le lien « Ouvrir la page publique » ouvrent la <em>vue des joueurs</em> (lecture seule) : un organisateur connecté y voit un bandeau « ✏️ Saisir les scores » qui le ramène en mode gestion ; un visiteur non connecté voit « Organisateur ? Connectez-vous pour saisir les scores ». En mode gestion sur téléphone, le bouton flottant « ✏️ Scores » mène directement à « À jouer maintenant ». (Même fonctionnement pour le Tournoi Salade.)</li>
         <li><strong>Page publique</strong> (QR code du bandeau, sans connexion) : classements et matchs de chaque poule, rafraîchis toutes les 20 secondes, l'ordre des matchs, et <strong>« Mes matchs »</strong> : chacun choisit son prénom pour voir sa poule, son rang, « ▶ À jouer maintenant (terrain n) » ou « Prochain match — environ n matchs avant le vôtre », et ses matchs dans l'ordre de passage ; son prénom est surligné partout.</li>
         <li><strong>Mise en place</strong> : exécuter une fois <code>supabase/migration_tournoi_tbk_poules.sql</code> (type de tournoi et colonnes de poule), puis <code>supabase/migration_tournoi_poules_forfait.sql</code> (mention forfait) ; aucune donnée existante modifiée.</li>
+      </ul>
+
+      <h3 class="admin-subheading">6.11ter Ronde italienne et Ronde suisse (Tournoi TBK)</h3>
+      <p>Deux types de tournoi supplémentaires, <strong>en simple</strong> (participants = prénoms), proposés dans « + Nouveau tournoi » ; le type ne change plus une fois le tournoi créé. Mêmes droits, même page publique (QR code, « Mes matchs »), même saisie des scores et mêmes retraits / forfaits que le Tournoi Simple / Poules.</p>
+      <ul>
+        <li><strong>Ronde italienne</strong> : <em>tout le monde rencontre tout le monde</em>, une seule fois, dans un seul groupe. Ajoutez les participants puis « Générer les matchs » : les matchs sont organisés en rondes où personne ne joue deux fois, et l'« Ordre des matchs » remplit les terrains. Un classement général (victoires, puis différence de points, puis points marqués) remplace le classement par poule. Un participant ajouté en cours de route reçoit ses rencontres avec « Compléter les matchs ».</li>
+        <li><strong>Ronde suisse</strong> : nombre de <strong>rondes</strong> fixé à la création (1 à 30, modifiable). Bouton « Générer la ronde n » : la ronde 1 est tirée au sort ; ensuite chaque joueur affronte un joueur de <strong>même niveau de points</strong>, <strong>sans jamais rejouer le même adversaire</strong> si c'est possible (sinon, le nombre de revanches inévitables est indiqué). Avec un nombre impair de joueurs présents, un joueur est <strong>exempt</strong> : c'est le moins bien classé qui ne l'a pas encore été ; il gagne la ronde (1 point, sans match). Les matchs de la ronde passent sur les terrains libres dans l'ordre des tables (« En attente d'un terrain » au-delà du nombre de terrains). « Refaire le tirage » est possible tant qu'aucun score n'est saisi ; « Supprimer cette ronde » annule la dernière ronde. Décocher « Présent » met un joueur en pause (il n'est plus apparié).</li>
+        <li><strong>Classement de la ronde suisse</strong> : points (1 par victoire, exempt compris), puis <strong>Buchholz</strong> (somme des points des adversaires rencontrés), puis différence de points, puis points marqués ; médailles quand toutes les rondes sont jouées ou le tournoi terminé. <span class="note">[À confirmer avec le règlement du club : exempt = 1 point, Buchholz comme premier départage.]</span></li>
+        <li><strong>Mise en place</strong> : exécuter une fois <code>supabase/migration_tournoi_tbk_rondes.sql</code> (autorise les deux types et ajoute le nombre de rondes) ; aucune donnée existante modifiée, aucune nouvelle table.</li>
       </ul>
 
       <h3 class="admin-subheading">7.1 Anti-pause Supabase (keepalive)</h3>
@@ -881,12 +890,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012n"></script>
-<script src="js/tableaux-mobile.js?v=20261012n"></script>
-<script src="js/supabase-config.js?v=20261012n"></script>
-<script src="js/auth.js?v=20261012n"></script>
-<script src="js/theme.js?v=20261012n"></script>
-<script src="js/main.js?v=20261012n"></script>
-<script src="js/documentation.js?v=20261012n"></script>
+<script src="js/menu-mobile.js?v=20261012o"></script>
+<script src="js/tableaux-mobile.js?v=20261012o"></script>
+<script src="js/supabase-config.js?v=20261012o"></script>
+<script src="js/auth.js?v=20261012o"></script>
+<script src="js/theme.js?v=20261012o"></script>
+<script src="js/main.js?v=20261012o"></script>
+<script src="js/documentation.js?v=20261012o"></script>
 </body>
 </html>
