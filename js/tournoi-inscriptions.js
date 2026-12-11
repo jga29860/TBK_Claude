@@ -151,6 +151,9 @@ function renderKpis() {
   const validees = equipesCache.filter(e => e.statut !== 'en_attente' && e.statut !== 'refusee').length;
   document.getElementById('kpiInscrits').textContent = validees;
   document.getElementById('kpiPlaces').textContent = selectedCompetition.nb_poules * selectedCompetition.taille_poule;
+  const places = selectedCompetition.nb_poules * selectedCompetition.taille_poule;
+  const ligneKpi = document.querySelector('#competitionPanel .kpi-row');
+  if (ligneKpi) ligneKpi.style.setProperty('--tm-p', places ? Math.min(100, Math.round(100 * validees / places)) + '%' : '0%'); // barre de remplissage (mobile)
 }
 function renderEquipesTable() {
   const container = document.getElementById('poulesContainer');
@@ -304,7 +307,7 @@ function renderDemandesBlock(titre, equipes, isDouble, type) {
   const fedeTexte = (val) => val === true ? 'Oui' : val === false ? 'Non' : '—';
 
   return `
-    <div class="poule-block demandes-block">
+    <div class="poule-block demandes-block demandes-block--${type}">
       <h3 class="poule-block-title">${titre} <span class="poule-count">(${equipes.length})</span></h3>
       <div class="table-wrap">
         <table class="schedule equipes-table">

@@ -2600,3 +2600,133 @@ html.td-sombre .td-puce.actif{ color:#fff; }
   body.em-feuille-ouverte{ overflow:hidden; }
 }
 @media (prefers-reduced-motion: reduce){ .em-toast, .em-barre i, .em-chevron{ transition:none; } }
+
+
+/* ============================================================
+   Section Tournoi sur téléphone — style Badzooka
+   Pages : Tournois, Inscriptions tournoi, Courses du tournoi,
+   Bénévoles, Inscription publique (body.tm-page).
+   Cartes arrondies à bande de couleur, grandes zones tactiles
+   (44 px), champs de 48 px, formulaires repliés sous leur titre.
+   PC : aucun changement.
+   ============================================================ */
+@media (max-width: 760px){
+  body.tm-page main.wrap{ padding-top:8px; }
+  body.tm-page .section-eyebrow{
+    display:inline-block; background:#e3f5e8; color:var(--dark); font-family:var(--font-body); font-weight:700;
+    font-size:0.68rem; letter-spacing:0.04em; padding:4px 10px; border-radius:999px; margin:0 0 6px;
+  }
+  body.tm-page main > h1{ font-size:1.45rem; margin:2px 0 12px; line-height:1.2; }
+  body.tm-page .admin-section{ border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+  body.tm-page .admin-section > h2{ font-size:1.12rem; margin:0 0 10px; }
+
+  /* Zones tactiles et champs */
+  body.tm-page .btn, body.tm-page .btn-small{ min-height:44px; border-radius:12px; }
+  body.tm-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), body.tm-page select, body.tm-page textarea{
+    min-height:48px; font-size:16px; border-radius:12px;
+  }
+  body.tm-page .form-actions{ display:flex; flex-wrap:wrap; gap:8px; }
+  body.tm-page .form-actions .btn-primary{ flex:1 1 100%; }
+  body.tm-page .form-actions .btn-ghost{ flex:1 1 auto; }
+  body.tm-page .icon-btn{ min-width:44px; min-height:44px; font-size:1.15rem; border-radius:12px; }
+
+  /* Tuiles chiffres + barre de remplissage (inscriptions) */
+  body.tm-page .kpi-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  body.tm-page .kpi-row::after{
+    content:''; grid-column:1 / -1; height:8px; border-radius:999px;
+    background:linear-gradient(90deg, var(--green) var(--tm-p, 0%), #e3ebe0 var(--tm-p, 0%));
+  }
+  body.tm-page .kpi{ background:var(--pale); border:1px solid var(--border); border-radius:14px; padding:10px 12px; }
+  body.tm-page .kpi .small{ font-size:0.72rem; line-height:1.25; display:block; }
+  body.tm-page .kpi strong{ font-size:1.55rem; color:var(--dark); }
+
+  /* Formulaire d'inscription replié sous un bandeau (js/tournoi-mobile.js) */
+  body.tm-page .tm-form-repliable > #formTitle{
+    display:flex; justify-content:space-between; align-items:center; min-height:48px; margin:0 0 10px; padding:0 14px;
+    background:var(--green); color:#fff; border-radius:14px; font-size:1rem; cursor:pointer;
+  }
+  body.tm-page .tm-form-repliable > #formTitle::after{ content:'▾'; transition:transform .15s ease; }
+  body.tm-page .tm-form-repliee > #formTitle::after{ transform:rotate(-90deg); }
+  body.tm-page .tm-form-repliee > #equipeForm{ display:none; }
+
+  /* Blocs de poules / demandes : cartes à bande de couleur */
+  body.tm-page .poule-block{
+    border:0; border-left:5px solid var(--green); border-radius:16px; background:var(--white);
+    padding:12px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  }
+  body.tm-page .poule-block.demandes-block--attente{ border-left-color:#f08a24; }
+  body.tm-page .poule-block.demandes-block--refusee{ border-left-color:var(--c-rouge); }
+  body.tm-page .poule-block.sans-partenaire-block{ border-left-color:var(--slate); }
+  body.tm-page .poule-block-title{ font-size:1.02rem; margin-bottom:10px; }
+  body.tm-page .poule-count{
+    background:#e3f5e8; color:var(--dark); padding:2px 9px; border-radius:999px; font-family:var(--font-body); font-weight:700; font-size:0.78rem;
+  }
+  body.tm-page .poule-block .table-wrap{ border:0; background:none; padding:0; overflow:visible; }
+  body.tm-page .poule-block .form-hint{ font-size:0.82rem; }
+
+  /* Lignes équipes / tournois : cartes repliables */
+  body.tm-page .equipes-table tr, body.tm-page #tournoisTable tr{
+    border-radius:14px; border-color:var(--border); margin-bottom:8px; box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  }
+  body.tm-page .equipes-table td.cell-nom, body.tm-page #tournoisTable td.cell-nom{ min-height:52px; background:var(--white); font-size:0.98rem; }
+  body.tm-page .equipes-table tr.row-expanded td.cell-nom, body.tm-page #tournoisTable tr.row-expanded td.cell-nom{ background:var(--pale); }
+  body.tm-page .cell-nom-statut-mobile .statut-badge{ font-size:0.74rem; padding:4px 10px; }
+  body.tm-page .statut-en-cours{ background:#d9f2d9; color:#1e7a1e; }
+  body.tm-page .equipes-table tr.row-expanded td:last-child, body.tm-page #tournoisTable tr.row-expanded td:last-child{
+    display:flex; flex-wrap:wrap; gap:8px; padding:12px 14px;
+  }
+  body.tm-page .equipes-table td:last-child .btn, body.tm-page #tournoisTable td:last-child .btn{ flex:1 1 42%; margin:0; }
+  body.tm-page .equipes-table .poule-select, body.tm-page .associer-select{ width:100%; margin-bottom:8px; }
+  body.tm-page .associer-ligne{ display:flex; flex-direction:column; gap:8px; }
+
+  /* Courses : une carte par achat */
+  body.tm-page #coursesTable tbody tr{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px 10px; padding:12px 14px; margin-bottom:10px;
+    border:0; border-left:5px solid var(--green); border-radius:16px; background:var(--white); box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  }
+  body.tm-page #coursesTable td{ display:block; padding:0; border:0; text-align:left; }
+  body.tm-page #coursesTable td::before{
+    display:block; max-width:none; font-size:0.66rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:var(--ink-soft); margin-bottom:1px;
+  }
+  body.tm-page #coursesTable td:nth-child(1){ grid-column:1 / -1; font-size:1.02rem; font-weight:800; }
+  body.tm-page #coursesTable td:nth-child(1)::before{ content:none; }
+  body.tm-page #coursesTable td:nth-child(4){ font-weight:800; color:var(--dark); text-align:right; }
+  body.tm-page #coursesTable td:nth-child(5){ grid-column:1 / -1; display:flex; gap:8px; margin-top:4px; }
+  body.tm-page #coursesTable td:nth-child(5)::before{ content:none; }
+  body.tm-page #coursesTable td:nth-child(5) .btn{ flex:1; margin:0; }
+  body.tm-page #coursesTotal{
+    display:block; margin-top:6px; padding:12px 14px; border-radius:14px; background:#e3f5e8; color:var(--dark); font-weight:800; text-align:right;
+  }
+
+  /* Bénévoles : cartes de postes */
+  body.tm-page .postes-grid{ grid-template-columns:1fr; gap:10px; margin-top:8px; }
+  body.tm-page .poste-card{
+    border:0; border-left:5px solid var(--green); border-radius:16px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  }
+  body.tm-page .poste-card--complet{ border-left-color:#f08a24; background:var(--white); }
+  body.tm-page .poste-card-entete h3{ font-size:1.05rem; }
+  body.tm-page .poste-places-badge{ font-size:0.82rem; padding:5px 11px; }
+  body.tm-page .poste-card--complet .poste-places-badge{ background:#f08a24; }
+  body.tm-page .poste-inscrits-liste{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+  body.tm-page .poste-inscrits-liste li{
+    display:flex; align-items:center; gap:4px; background:var(--pale); border:1px solid var(--border);
+    border-radius:999px; padding:2px 4px 2px 12px; font-size:0.9rem;
+  }
+  body.tm-page .poste-inscrits-liste li.poste-aucun-inscrit{ background:none; border:0; padding:0; font-style:italic; color:var(--ink-soft); }
+  body.tm-page .poste-inscription-form input{ width:100%; margin-bottom:8px; }
+  body.tm-page .poste-inscription-form-actions{ display:flex; gap:8px; }
+  body.tm-page .poste-inscription-form-actions .btn{ flex:1; }
+}
+@media (max-width: 760px){
+  body.tm-page .kpi{ display:flex; flex-direction:column; justify-content:space-between; gap:4px; }
+  body.tm-page .kpi br{ display:none; }
+  body.tm-page .cell-nom-texte{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; }
+  body.tm-page .equipes-table tr.row-expanded td:last-child::before, body.tm-page #tournoisTable tr.row-expanded td:last-child::before{ content:none; display:none; }
+}
+@media (max-width: 760px){
+  body.tm-page #coursesTable tbody tr{ grid-template-columns:auto auto 1fr; gap:6px 18px; }
+  body.tm-page #coursesTable td{ padding:0 !important; width:auto; min-width:0; }
+  body.tm-page #coursesTable td::before{ white-space:nowrap; flex:none; }
+  body.tm-page #coursesTable td:nth-child(4){ white-space:nowrap; font-size:1.05rem; align-self:end; }
+  body.tm-page #coursesTable td:nth-child(4)::before{ text-align:right; }
+}
