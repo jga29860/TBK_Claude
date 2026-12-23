@@ -1457,3 +1457,10 @@ Aucun script SQL à exécuter. Téléphone uniquement (≤ 760 px) ; PC inchang�
 **`js/theme-init.js`** (réglages appliqués avant l'affichage : mode nuit `td-sombre`, taille `data-tm-taille`, mémoire `tbk_td_sombre` partagée avec Tournoi en direct et `tbk_taille`), **`js/theme-mobile.js`** (nouveau : bouton « Aa » flottant + panneau Jour / Nuit, A− / A+, rétablir), **`css/style.css`** (palette nuit complétée, textes clairs sur fonds verts, tailles 90 à 140 % car tout le site est en rem, bouton et panneau), les 28 pages `.html` (balise `theme-mobile.js`).
 - Les boutons 🌙 propres à Tournoi en direct, Tournoi TBK et Émargement restent et se synchronisent.
 - `documentation.html` 6.12. Version des fichiers : `?v=20261012s`.
+
+## Sécurité : durcissement des écritures publiques et pièces jointes du chat
+
+**Script SQL à exécuter dans Supabase (SQL Editor) : `supabase/migration_securite_durcissement.sql`** — resserre la demande d'inscription publique (pas de poule, tête de poule, présence ou paiement), ajoute des longueurs maximales (nouvelles lignes seulement, `NOT VALID`) et limite les formats de pièces jointes du chat Bénévoles. Ré-exécutable. À faire en plus dans le tableau de bord : limite de taille 5 Mo sur le bucket `annonces-fichiers`.
+
+**`js/tournoi-benevoles.js`, `tournoi-benevoles.html`** : pièces jointes refusées côté page si le format n'est pas dans la liste (images, PDF, texte, Word, Excel, OpenDocument) ou si elles dépassent 5 Mo ; nom de fichier nettoyé ; attribut `accept` sur les champs fichier.
+- `documentation.html` 13.5bis. Version des fichiers : `?v=20261012t`.
