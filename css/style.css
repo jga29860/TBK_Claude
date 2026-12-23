@@ -2819,3 +2819,40 @@ html.td-sombre body.tm-page .section-eyebrow, html.td-sombre body.tm-page .poule
 html.td-sombre body.tm-page .kpi-row::after{ background:linear-gradient(90deg, var(--green) var(--tm-p, 0%), #34433a var(--tm-p, 0%)); }
 html.td-sombre body.tm-page .statut-en-cours{ background:#1f3a26; color:#8fe3a6; }
 html.td-sombre body.tm-page .poste-inscrits-liste li{ background:var(--pale); }
+
+/* ============================================================
+   Planning sur PC : alignement des colonnes selon les données
+   (les largeurs sont calculées par js/planning.js d'après les noms
+   d'équipes, durées et boutons réellement affichés). Noms d'équipes et
+   intitulés de match passent sur deux lignes au lieu d'être coupés ;
+   textes à gauche, valeurs (terrain, sets, heures) centrées.
+   ============================================================ */
+@media (min-width: 761px){
+  .match-table td{ vertical-align:middle; }
+  .match-table td[data-col="equipe1"], .match-table td[data-col="equipe2"]{
+    text-align:left; white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+    overflow-wrap:anywhere; line-height:1.25; padding-top:8px; padding-bottom:8px;
+  }
+  .match-table td.cell-nom[data-col="match"]{ text-align:left; overflow:visible; padding-top:8px; padding-bottom:8px; }
+  .match-table td.cell-nom[data-col="match"] .cell-nom-texte{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.25; }
+  .match-table th[data-col="match"], .match-table th[data-col="equipe1"], .match-table th[data-col="equipe2"]{ text-align:left; }
+  .match-table td[data-col="terrain"] .terrain-select-inline{ width:100%; max-width:100%; box-sizing:border-box; }
+  .match-table td[data-col="actions"]{ white-space:normal !important; }
+  .match-table td[data-col="actions"] .btn{ width:100%; padding-left:8px; padding-right:8px; white-space:normal; line-height:1.2; }
+  .match-table td[data-col="duree"], .match-table td[data-col="heure"], .match-table td[data-col="statut"]{ font-variant-numeric:tabular-nums; }
+  .match-table td[data-col^="set"] .score-set-inline{ justify-content:center; }
+  .match-table td[data-col^="set"]{ text-align:center; }
+  .match-table .table-wrap, .poule-block .table-wrap{ overflow-x:auto; }
+}
+@media (min-width: 761px){
+  /* La 1re colonne doit rester une vraie cellule de tableau (sinon lignes et fonds décalés) */
+  .match-table td.cell-nom[data-col="match"]{ display:table-cell; }
+  .match-table td.cell-nom[data-col="match"] .cell-nom-chevron{ display:inline-block; margin-right:6px; }
+  .match-table td.cell-nom[data-col="match"] .cell-nom-texte{ display:inline; }
+  .match-table td[data-col="duree"]{ white-space:normal !important; line-height:1.25; }
+}
+@media (min-width: 761px){
+  /* Planning : marges des blocs resserrées pour laisser la place aux colonnes */
+  #matchsRotationsContainer .poule-block{ padding:12px; margin-bottom:14px; }
+  #phaseFinaleContainer .poule-block{ padding:12px; margin-bottom:14px; }
+}

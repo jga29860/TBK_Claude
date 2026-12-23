@@ -1464,3 +1464,13 @@ Aucun script SQL à exécuter. Téléphone uniquement (≤ 760 px) ; PC inchang�
 
 **`js/tournoi-benevoles.js`, `tournoi-benevoles.html`** : pièces jointes refusées côté page si le format n'est pas dans la liste (images, PDF, texte, Word, Excel, OpenDocument) ou si elles dépassent 5 Mo ; nom de fichier nettoyé ; attribut `accept` sur les champs fichier.
 - `documentation.html` 13.5bis. Version des fichiers : `?v=20261012t`.
+
+## Planning sur PC : colonnes alignées selon les données et saisie des scores au clavier
+
+Aucun script SQL à exécuter. Affichage PC (≥ 761 px) et saisie clavier ; le planning sur téléphone n'est pas modifié.
+
+**`js/planning.js`, `css/style.css`** :
+- Largeurs de colonnes calculées d'après les données (noms d'équipes, durées, boutons) et la place disponible (`calculerLargeursAdaptees`) ; noms d'équipes et intitulé du match sur deux lignes au lieu d'être coupés ; textes à gauche, valeurs centrées ; 1re colonne de nouveau une vraie cellule de tableau (lignes et fonds alignés) ; attributs `data-col` sur les cellules. Les largeurs réglées à la main restent prioritaires.
+- Saisie des scores : **Tab / Maj + Tab** passent à la case de score suivante / précédente (listes et boutons sautés) ; le tableau n'est plus reconstruit pendant une saisie non validée ou un enregistrement en cours (rafraîchissement de 20 s et rechargement différé inclus) ; après une reconstruction le curseur est replacé dans la même case, ou la suivante si le match a changé de place (`renderTout`, `capturerFocusScore`, `restaurerFocusScore`).
+- Testé en navigateur (base simulée, 1366 px) : 8 cases enchaînées avec Tab sur deux matchs, passage d'un match à l'autre, Maj + Tab, match qui passe « Terminé » en cours de saisie, rafraîchissement automatique pendant une saisie lente : le curseur est resté dans la bonne case, sans perte de valeur.
+- `documentation.html` 6.7 mise à jour. Version des fichiers : `?v=20261012u`.

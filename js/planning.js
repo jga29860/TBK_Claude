@@ -61,6 +61,7 @@ async function initPage() {
     document.getElementById(id).addEventListener('change', saveTournoiSettings);
   });
 
+  initSaisieClavierScores();
   document.getElementById('generateBtn').addEventListener('click', generateMatchs);
   document.getElementById('generateBtn').hidden = !access.pages.includes('administration');
   document.getElementById('toggleRotationsBtn').addEventListener('click', () => {
@@ -580,13 +581,110 @@ function dernierMatchTermine(equipeId) {
 // Rendu complet
 // ============================================================
 
+// ------------------------------------------------------------
+// Saisie des scores au clavier : le curseur ne doit jamais être perdu.
+//  - un rendu complet (rafraîchissement automatique toutes les 20 s,
+//    enregistrement d'un score, filtre…) reconstruit tout le tableau ;
+//  - si une case de score contient une saisie pas encore validée, le rendu
+//    est reporté jusqu'à ce qu'on quitte la case ;
+//  - sinon, la case active est retrouvée après le rendu (même match, même
+//    set, même côté), ou à défaut la case de score suivante ;
+//  - Tab / Maj+Tab passent à la case de score suivante / précédente
+//    (sans s'arrêter sur les listes et boutons de la ligne).
+// ------------------------------------------------------------
+let renduEnAttente = false;
+let sauvegardesEnCours = 0;
+
+function caseScoreActive() {
+  const a = document.activeElement;
+  return a && a.classList && a.classList.contains('score-input') ? a : null;
+}
+
+function casesScoreVisibles() {
+  return Array.from(document.querySelectorAll('.score-input')).filter(i => !i.disabled && i.offsetParent !== null);
+}
+
+function capturerFocusScore() {
+  const a = caseScoreActive();
+  if (!a) return null;
+  const ligne = a.closest('tr');
+  return {
+    matchId: ligne ? ligne.getAttribute('data-match-id') : null,
+    set: a.getAttribute('data-set'),
+    side: a.getAttribute('data-side'),
+    index: casesScoreVisibles().indexOf(a),
+  };
+}
+
+function restaurerFocusScore(info) {
+  if (!info) return;
+  let cible = null;
+  if (info.matchId) {
+    const ligne = document.querySelector(`tr[data-match-id="${info.matchId}"]`);
+    cible = ligne && ligne.querySelector(`.score-input[data-set="${info.set}"][data-side="${info.side}"]`);
+  }
+  if (!cible || cible.offsetParent === null) {
+    // Le match a changé de place (terminé, replié…) : case de score à la même position
+    const cases = casesScoreVisibles();
+    cible = cases[Math.min(Math.max(info.index, 0), cases.length - 1)] || null;
+  }
+  if (cible) { cible.focus(); cible.select(); }
+}
+
 function renderTout() {
+  const a = caseScoreActive();
+  if ((a && a.value !== a.defaultValue) || sauvegardesEnCours > 0) {
+    // Saisie en cours dans une case, ou score en cours d'enregistrement : on ne
+    // détruit pas le tableau, on reporte le rendu
+    renduEnAttente = true;
+    return;
+  }
+  renduEnAttente = false;
+  const focus = capturerFocusScore();
+  renderToutBrut();
+  restaurerFocusScore(focus);
+}
+
+function renderToutBrut() {
+  calculerLargeursAdapteesSecurise();
   renderKpiDureeMoyenne();
   renderTerrains();
   renderTop5();
   renderMatchsRotations();
   renderPhaseFinale();
   bindMatchRowEvents();
+}
+
+function calculerLargeursAdapteesSecurise() {
+  try { largeursAdapteesCache = calculerLargeursAdaptees(); } catch (e) { largeursAdapteesCache = null; }
+}
+
+/** Tab / Maj+Tab : case de score suivante / précédente. */
+function gererToucheTabScores(e) {
+  if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+  const cible = e.target;
+  if (!cible || !cible.classList || !cible.classList.contains('score-input')) return;
+  const cases = casesScoreVisibles();
+  const i = cases.indexOf(cible);
+  const suivante = i >= 0 ? cases[i + (e.shiftKey ? -1 : 1)] : null;
+  if (!suivante) return; // première / dernière case : comportement normal du navigateur
+  e.preventDefault();
+  suivante.focus();
+  suivante.select();
+}
+
+function initSaisieClavierScores() {
+  document.addEventListener('keydown', gererToucheTabScores);
+  // Une fois la saisie quittée, on applique le rendu qui avait été reporté
+  document.addEventListener('focusout', () => {
+    // renderTout se reporte lui-même tant qu'une saisie ou un enregistrement est en cours
+    setTimeout(() => { if (renduEnAttente) renderTout(); }, 250);
+  });
+  let timerRedim = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(timerRedim);
+    timerRedim = setTimeout(() => { if (tournoi) renderTout(); }, 250);
+  });
 }
 
 function renderKpiDureeMoyenne() {
@@ -1010,17 +1108,17 @@ function renderLigneMatch(m, infoLabel, poule) {
   const enCours = statut === 'En cours';
 
   const setCells = [1, 2, 3].map(n => `
-    <td data-label="Set ${n}" class="planning-nowrap">
+    <td data-col="set${n}" data-label="Set ${n}" class="planning-nowrap">
       <span class="score-set-inline"><input type="number" min="0" class="score-input" data-set="${n}" data-side="e1" value="${m[`set${n}_e1`] ?? ''}"><span class="score-set-tiret">-</span><input type="number" min="0" class="score-input" data-set="${n}" data-side="e2" value="${m[`set${n}_e2`] ?? ''}"></span>
     </td>`).join('');
 
   const terrainCell = enCours
-    ? `<td data-label="Terrain" class="planning-nowrap">${renderSelectTerrain(m)}</td>`
-    : `<td data-label="Terrain" class="planning-nowrap">${m.terrain ?? '—'}</td>`;
+    ? `<td data-col="terrain" data-label="Terrain" class="planning-nowrap">${renderSelectTerrain(m)}</td>`
+    : `<td data-col="terrain" data-label="Terrain" class="planning-nowrap">${m.terrain ?? '—'}</td>`;
 
   return `
     <tr data-match-id="${m.id}" class="${rowClass}" ${motifIndisponible ? `title="${escapeHtml(motifIndisponible)}"` : ''}>
-      <td class="cell-nom">
+      <td class="cell-nom" data-col="match">
         <span class="cell-nom-chevron">▸</span>
         <span class="cell-nom-texte">#${m.numero} ${escapeHtml(infoLabel)}</span>
         <span class="cell-nom-statut-mobile"><span class="statut-badge ${classeBadgeStatut(statut)}">${escapeHtml(statut)}</span></span>
@@ -1030,15 +1128,15 @@ function renderLigneMatch(m, infoLabel, poule) {
           <span class="cr-pied">${escapeHtml(resumePiedMatch(m, statut))}</span>
         </span>
       </td>
-      ${poule !== undefined ? `<td data-label="Poule" class="planning-nowrap">Poule ${poule ?? '—'}</td>` : ''}
-      <td data-label="Équipe 1" title="${escapeHtml(nomEquipe1)}" class="planning-nowrap ${winnerId === m.equipe1_id ? 'equipe-gagnante' : ''}">${escapeHtml(nomEquipe1)}</td>
-      <td data-label="Équipe 2" title="${escapeHtml(nomEquipe2)}" class="planning-nowrap ${winnerId === m.equipe2_id ? 'equipe-gagnante' : ''}">${escapeHtml(nomEquipe2)}</td>
+      ${poule !== undefined ? `<td data-col="poule" data-label="Poule" class="planning-nowrap">Poule ${poule ?? '—'}</td>` : ''}
+      <td data-col="equipe1" data-label="Équipe 1" title="${escapeHtml(nomEquipe1)}" class="planning-nowrap ${winnerId === m.equipe1_id ? 'equipe-gagnante' : ''}">${escapeHtml(nomEquipe1)}</td>
+      <td data-col="equipe2" data-label="Équipe 2" title="${escapeHtml(nomEquipe2)}" class="planning-nowrap ${winnerId === m.equipe2_id ? 'equipe-gagnante' : ''}">${escapeHtml(nomEquipe2)}</td>
       ${terrainCell}
-      <td data-label="Statut" class="planning-nowrap">${escapeHtml(statut)}</td>
+      <td data-col="statut" data-label="Statut" class="planning-nowrap">${escapeHtml(statut)}</td>
       ${setCells}
-      <td data-label="Heure lancement">${heureLancement}</td>
-      <td data-label="Durée">${duree}</td>
-      <td data-label="Actions">
+      <td data-col="heure" data-label="Heure lancement">${heureLancement}</td>
+      <td data-col="duree" data-label="Durée">${duree}</td>
+      <td data-col="actions" data-label="Actions">
         ${!m.heure_lancement
           ? `<button type="button" class="btn btn-primary btn-small lancer-btn" ${lancable ? '' : 'disabled'} title="${escapeHtml(motifIndisponible)}">Lancer</button>`
           : ''}
@@ -1072,6 +1170,86 @@ const LARGEURS_COLONNES_DEFAUT = {
   },
 };
 
+// Largeurs adaptées aux données affichées (recalculées à chaque rendu, voir calculerLargeursAdaptees)
+let largeursAdapteesCache = null;
+let canvasMesure = null;
+
+/** Largeur (px) d'un texte dans la police du tableau. */
+function mesurerTexte(texte, police) {
+  if (!canvasMesure) canvasMesure = document.createElement('canvas').getContext('2d');
+  canvasMesure.font = police;
+  return canvasMesure.measureText(String(texte)).width;
+}
+
+/** Calcule les largeurs de colonnes d'après les données réellement affichées :
+ *  noms d'équipes les plus longs, durées, boutons d'action présents, et place
+ *  disponible à l'écran. Les colonnes « texte » (match, équipes) absorbent
+ *  l'écart ; si la place manque, les noms passent sur deux lignes plutôt que
+ *  d'être coupés. Les largeurs réglées à la main restent prioritaires. */
+function calculerLargeursAdaptees() {
+  const largeurConteneur = (id) => { const el = document.getElementById(id); return (el && el.clientWidth) || (window.innerWidth - 120); };
+  const police = '14.4px Arial, Helvetica, sans-serif';
+  const policeGras = 'bold 14.4px Arial, Helvetica, sans-serif';
+  const PAD = 22;       // marges intérieures de cellule + marge de sécurité
+  const resultat = {};
+
+  ['poule', 'finale'].forEach(type => {
+    // Place réellement disponible : conteneur moins marges et bordures du bloc de rotation
+    const dispo = largeurConteneur(type === 'poule' ? 'matchsRotationsContainer' : 'phaseFinaleContainer') - (type === 'poule' ? 34 : 90);
+    const matchs = matchsCache.filter(m => type === 'poule'
+      ? m.phase === 'poule'
+      : ((m.phase === 'principale' || m.phase === 'consolante') && m.equipe1_id && m.equipe2_id));
+    const base = LARGEURS_COLONNES_DEFAUT[type];
+    const w = {};
+    const plusLong = (f) => matchs.reduce((mx, m) => Math.max(mx, f(m)), 0);
+
+    const enCours = matchs.some(m => m.heure_lancement && !m.heure_fin);
+    const nonLance = matchs.some(m => !m.heure_lancement);
+    w.poule = 76;
+    w.terrain = enCours ? 100 : 84;
+    w.statut = 86;
+    w.set1 = w.set2 = w.set3 = 90;
+    w.heure = 78;
+    // Durée et boutons peuvent passer sur deux lignes : largeurs modérées
+    w.duree = enCours ? 92 : 72;
+    w.actions = enCours ? 116 : (nonLance ? 88 : 40);
+
+    // Colonnes « texte » : largeur naturelle, bornée
+    const nomEq = (m, k) => mesurerTexte(equipeLabel(m[k]), policeGras);
+    const natEq1 = Math.min(260, Math.ceil(plusLong(m => nomEq(m, 'equipe1_id'))) + PAD);
+    const natEq2 = Math.min(260, Math.ceil(plusLong(m => nomEq(m, 'equipe2_id'))) + PAD);
+    const natMatch = Math.min(type === 'finale' ? 260 : 190, Math.ceil(plusLong(m => {
+      const comp = competitionsCache.find(c => c.id === m.tournoi_competition_id);
+      const info = type === 'finale' ? `${comp ? comp.nom : '?'} — Consolante — Quarts de finale` : (comp ? comp.nom : '?');
+      return mesurerTexte(`#${m.numero} ${info}`, police) + 20;
+    })) + PAD);
+    w.equipe1 = Math.max(96, natEq1);
+    w.equipe2 = Math.max(96, natEq2);
+    w.match = Math.max(96, natMatch);
+
+    const colonnes = type === 'poule'
+      ? ['match', 'poule', 'equipe1', 'equipe2', 'terrain', 'statut', 'set1', 'set2', 'set3', 'heure', 'duree', 'actions']
+      : ['match', 'equipe1', 'equipe2', 'terrain', 'statut', 'set1', 'set2', 'set3', 'heure', 'duree', 'actions'];
+    let total = colonnes.reduce((s, c) => s + w[c], 0);
+    const souples = ['equipe1', 'equipe2', 'match'];
+    if (total > dispo) {
+      // Place insuffisante : on rogne les colonnes « texte » (noms sur 2 lignes), jusqu'à 110 px
+      let manque = total - dispo;
+      for (let tour = 0; tour < 3 && manque > 0; tour++) {
+        souples.forEach(c => { const rognable = w[c] - 96; if (rognable > 0 && manque > 0) { const r = Math.min(rognable, Math.ceil(manque / souples.length)); w[c] -= r; manque -= r; } });
+      }
+    } else {
+      // Place en trop : répartie sur les colonnes « texte » (plafond 300 px)
+      let reste = dispo - total;
+      for (let tour = 0; tour < 4 && reste > 1; tour++) {
+        souples.forEach(c => { const ajout = Math.min(300 - w[c], Math.floor(reste / souples.length)); if (ajout > 0) { w[c] += ajout; reste -= ajout; } });
+      }
+    }
+    resultat[type] = { ...base, ...w };
+  });
+  return resultat;
+}
+
 /** Largeurs enregistrées par la personne (localStorage), le cas échéant. */
 function chargerLargeursColonnes(type) {
   try {
@@ -1093,7 +1271,7 @@ function sauvegarderLargeurColonne(type, col, largeurPx) {
 /** Génère le <colgroup> + l'en-tête <th> avec poignées de redimensionnement,
  *  pour un type de tableau donné ("poule" ou "finale"). */
 function renderEnTeteMatchTable(type) {
-  const defauts = LARGEURS_COLONNES_DEFAUT[type];
+  const defauts = (largeursAdapteesCache && largeursAdapteesCache[type]) || LARGEURS_COLONNES_DEFAUT[type];
   const sauvegardees = chargerLargeursColonnes(type);
   const largeur = (col) => sauvegardees[col] || defauts[col];
 
@@ -1348,7 +1526,19 @@ function bindMatchRowEvents() {
   });
 }
 
+/** Enregistre une case ; tant qu'un enregistrement est en cours, le tableau
+ *  n'est pas reconstruit (voir renderTout), puis il l'est une fois terminé. */
 async function saveMatchField(matchId, field, value) {
+  sauvegardesEnCours++;
+  try {
+    await saveMatchFieldBrut(matchId, field, value);
+  } finally {
+    sauvegardesEnCours--;
+    if (sauvegardesEnCours === 0 && renduEnAttente) renderTout();
+  }
+}
+
+async function saveMatchFieldBrut(matchId, field, value) {
   const patch = { [field]: value };
   const match = matchsCache.find(m => m.id === matchId);
   let updated = match;
@@ -1410,31 +1600,10 @@ let planningReloadTimer = null;
 function demanderRechargementDifferePlanning() {
   clearTimeout(planningReloadTimer);
   planningReloadTimer = setTimeout(async () => {
-    // Le rechargement reconstruit toutes les lignes (recalcul du
-    // classement, des vainqueurs, etc.) : on capture donc où se trouve
-    // le focus juste avant pour le restaurer ensuite, sinon la saisie
-    // au clavier (Tab, case suivante) serait interrompue.
-    const active = document.activeElement;
-    let focusInfo = null;
-    if (active && active.classList && active.classList.contains('score-input')) {
-      const activeRow = active.closest('tr');
-      focusInfo = {
-        matchId: activeRow ? activeRow.getAttribute('data-match-id') : null,
-        set: active.getAttribute('data-set'),
-        side: active.getAttribute('data-side'),
-      };
-    }
-
+    // Le rechargement reconstruit toutes les lignes ; renderTout (appelé à la
+    // fin de loadAll) conserve le curseur dans la case de score active, ou
+    // reporte le rendu tant qu'une saisie est en cours.
     await loadAll(tournoi.id, true);
-
-    if (focusInfo && focusInfo.matchId) {
-      const row = document.querySelector(`tr[data-match-id="${focusInfo.matchId}"]`);
-      const input = row && row.querySelector(`.score-input[data-set="${focusInfo.set}"][data-side="${focusInfo.side}"]`);
-      if (input) {
-        input.focus();
-        input.select();
-      }
-    }
   }, 700);
 }
 
