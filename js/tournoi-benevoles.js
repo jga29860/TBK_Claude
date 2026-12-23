@@ -429,7 +429,7 @@ function rendreFormulaireReponse(parentId) {
       <div class="commentaire-form-actions">
         <label class="commentaire-fichier-label" title="Joindre un fichier">
           📎<span class="commentaire-fichier-nom"></span>
-          <input type="file" style="display:none;">
+          <input type="file" style="display:none;" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.odt,.ods">
         </label>
         <button type="submit" class="btn btn-primary btn-small">Envoyer</button>
       </div>
@@ -461,6 +461,28 @@ function toggleFormulaireReponse(parentId) {
   zone.querySelector('textarea').focus();
 }
 
+// ------------------------------------------------------------
+// Pièces jointes du chat : types et taille limités (la même liste de
+// formats est imposée côté base, voir supabase/migration_securite_durcissement.sql)
+// ------------------------------------------------------------
+const PJ_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx', 'odt', 'ods'];
+const PJ_TAILLE_MAX = 5 * 1024 * 1024; // 5 Mo
+
+/** Message d'erreur si la pièce jointe est refusée, sinon null. */
+function verifierPieceJointe(fichier) {
+  const ext = (fichier.name.split('.').pop() || '').toLowerCase();
+  if (fichier.name.indexOf('.') < 0 || PJ_EXTENSIONS.indexOf(ext) < 0) {
+    return 'Format refusé. Formats acceptés : images, PDF, texte, Word, Excel, OpenDocument.';
+  }
+  if (fichier.size > PJ_TAILLE_MAX) return 'Fichier trop volumineux (5 Mo maximum).';
+  return null;
+}
+
+/** Chemin de stockage sans caractères spéciaux. */
+function cheminPieceJointe(fichier) {
+  const nom = fichier.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '_').slice(-80);
+  return `tournoi-${tournoi.id}/${Date.now()}-${nom}`;
+}
 async function soumettreReponse(form) {
   const parentId = form.dataset.parentId;
   const hint = form.querySelector('.commentaire-form-hint');
@@ -471,8 +493,10 @@ async function soumettreReponse(form) {
 
   let fichierUrl = null;
   if (fichier) {
+    const refus = verifierPieceJointe(fichier);
+    if (refus) { hint.textContent = refus; return; }
     hint.textContent = 'Envoi de la pièce jointe…';
-    const chemin = `tournoi-${tournoi.id}/${Date.now()}-${fichier.name}`;
+    const chemin = cheminPieceJointe(fichier);
     const { error: uploadError } = await sbClient.storage.from('annonces-fichiers').upload(chemin, fichier);
     if (uploadError) { hint.textContent = 'Erreur : ' + uploadError.message; return; }
     fichierUrl = chemin;
@@ -528,8 +552,10 @@ function bindMessageForm() {
 
     let fichierUrl = null;
     if (fichier) {
+      const refus = verifierPieceJointe(fichier);
+      if (refus) { hint.textContent = refus; return; }
       hint.textContent = 'Envoi de la pièce jointe…';
-      const chemin = `tournoi-${tournoi.id}/${Date.now()}-${fichier.name}`;
+      const chemin = cheminPieceJointe(fichier);
       const { error: uploadError } = await sbClient.storage.from('annonces-fichiers').upload(chemin, fichier);
       if (uploadError) { hint.textContent = 'Erreur : ' + uploadError.message; return; }
       fichierUrl = chemin;

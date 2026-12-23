@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="images/logo-tbk-rond-64.png">
 <title>Documentation fonctionnelle — TBK</title>
-<script src="js/theme-init.js?v=20261012s"></script>
-<script src="js/theme-mobile.js?v=20261012s" defer></script>
-<link rel="stylesheet" href="css/style.css?v=20261012s">
+<script src="js/theme-init.js?v=20261012t"></script>
+<script src="js/theme-mobile.js?v=20261012t" defer></script>
+<link rel="stylesheet" href="css/style.css?v=20261012t">
 </head>
 <body>
 
@@ -869,6 +869,14 @@
       </ul>
       <p>Aucune lecture publique n'est possible sur ces deux espaces — jamais via une URL permanente.</p>
 
+      <h3 class="admin-subheading">13.5bis Durcissement des écritures publiques (visiteurs sans compte)</h3>
+      <p>Quelques écritures restent ouvertes aux visiteurs non connectés, par nécessité : demande d'inscription au tournoi, messages et pièces jointes du chat Bénévoles, inscriptions bénévoles, journaux de visites et de connexions. Le script <code>supabase/migration_securite_durcissement.sql</code> les encadre :</p>
+      <ul>
+        <li><strong>Demande d'inscription publique</strong> : ne peut plus s'attribuer une poule, le rôle de tête de poule, ni se déclarer présente ou payée (elle reste « en attente »).</li>
+        <li><strong>Longueurs maximales</strong> (nouvelles lignes seulement) : message 2 000 caractères, nom d'auteur 80, journaux 300 à 1 000 caractères.</li>
+        <li><strong>Pièces jointes du chat</strong> : formats limités (images, PDF, texte, Word, Excel, OpenDocument — ni SVG ni HTML) et 5 Mo maximum, contrôlés dans la page et dans la base ; la limite de taille du bucket « annonces-fichiers » (5 Mo) est à régler dans le tableau de bord Supabase (Storage).</li>
+      </ul>
+      <p><strong>Limites connues</strong> : pas de limitation de débit côté base (un visiteur peut encore envoyer beaucoup de demandes ou de messages ; le champ piège et le délai minimal du formulaire ne protègent que contre les robots simples) ; la bibliothèque Supabase est chargée depuis un CDN sans contrôle d'intégrité ; aucune politique de sécurité de contenu (CSP) n'est définie.</p>
       <h3 class="admin-subheading">13.6 Nettoyage automatique des réactions orphelines</h3>
       <p>La table <code>annonces_reactions</code> pointe vers une annonce, un commentaire ou un message de tournoi sans lien de clé étrangère (elle peut viser l'une ou l'autre de ces 3 tables). Des déclencheurs SQL suppriment automatiquement les réactions correspondantes dès qu'une annonce, un commentaire ou un message de tournoi est supprimé, pour éviter toute accumulation silencieuse de données orphelines.</p>
 
@@ -916,12 +924,12 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-<script src="js/menu-mobile.js?v=20261012s"></script>
-<script src="js/tableaux-mobile.js?v=20261012s"></script>
-<script src="js/supabase-config.js?v=20261012s"></script>
-<script src="js/auth.js?v=20261012s"></script>
-<script src="js/theme.js?v=20261012s"></script>
-<script src="js/main.js?v=20261012s"></script>
-<script src="js/documentation.js?v=20261012s"></script>
+<script src="js/menu-mobile.js?v=20261012t"></script>
+<script src="js/tableaux-mobile.js?v=20261012t"></script>
+<script src="js/supabase-config.js?v=20261012t"></script>
+<script src="js/auth.js?v=20261012t"></script>
+<script src="js/theme.js?v=20261012t"></script>
+<script src="js/main.js?v=20261012t"></script>
+<script src="js/documentation.js?v=20261012t"></script>
 </body>
 </html>
