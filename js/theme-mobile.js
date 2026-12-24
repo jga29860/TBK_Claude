@@ -85,6 +85,7 @@
 
   // Le bouton se cache quand le clavier est ouvert (il gênerait la saisie)
   document.addEventListener('focusin', e => {
+    if (!A.mobile()) return; // sur PC il n'y a pas de clavier à l'écran
     if (e.target.matches && e.target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea, select')) { fab.classList.add('tm-cache'); ouvrir(false); }
   });
   document.addEventListener('focusout', () => { fab.classList.remove('tm-cache'); });

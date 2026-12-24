@@ -2737,10 +2737,8 @@ html.td-sombre .td-puce.actif{ color:#fff; }
    Affichage mobile — style « Tournoi en direct » sur TOUTES les pages
    Mode Jour / Nuit (fond sombre, texte clair, vert), taille des textes
    et bouton « Aa » flottant (js/theme-init.js + js/theme-mobile.js).
-   Téléphone uniquement (≤ 760 px) ; PC inchangé.
+   Téléphone et PC (le bouton « Aa » est aussi proposé sur PC).
    ============================================================ */
-.tm-fab, .tm-panneau{ display:none; }
-
 /* Palette nuit complétée (en plus du bloc « Mode sombre » plus haut) */
 html.td-sombre{
   --c-fond-erreur:#4a2424; --c-texte-erreur:#ffb4ab; --c-fond-relance:#3d2c1b; --c-texte-relance:#ffc89a;
@@ -2753,7 +2751,7 @@ html.td-sombre{
   --c-coeur-fond:#3d2433; --c-coeur-bordure:#7a3a5c; --c-coeur-texte:#ff9cc8;
 }
 
-@media (max-width: 760px){
+@media (min-width: 0){
   /* Taille des textes : tout le site est en rem */
   html[data-tm-taille="-1"]{ font-size:90%; }
   html[data-tm-taille="1"]{ font-size:112.5%; }
@@ -2857,4 +2855,39 @@ html.td-sombre body.tm-page .poste-inscrits-liste li{ background:var(--pale); }
   /* Planning : marges des blocs resserrées pour laisser la place aux colonnes */
   #matchsRotationsContainer .poule-block{ padding:12px; margin-bottom:14px; }
   #phaseFinaleContainer .poule-block{ padding:12px; margin-bottom:14px; }
+}
+
+/* ============================================================
+   Affichage PC rapproché du mobile : bouton « Aa » (jour / nuit,
+   taille du texte), cartes arrondies à ombre légère, boutons et
+   champs aux angles arrondis. Les tableaux et la mise en page
+   multi-colonnes du PC sont conservés.
+   ============================================================ */
+@media (min-width: 761px){
+  .tm-fab{ bottom:22px; right:22px; width:46px; height:46px; }
+  .tm-panneau{ bottom:80px; right:22px; }
+
+  .admin-section{ border-radius:18px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+  .poule-block, .poste-card, .kpi-card{ border-radius:16px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+  .kpi{ border-radius:14px; }
+  .btn, .btn-small{ border-radius:12px; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.score-input):not(.terrain-input):not(.rotation-input), select:not(.terrain-select-inline), textarea{
+    border-radius:10px;
+  }
+  .poste-places-badge{ border-radius:999px; }
+
+  /* Pages de la section Tournoi : pastilles et cartes à bande de couleur comme sur téléphone */
+  body.tm-page .section-eyebrow{
+    display:inline-block; background:#e3f5e8; color:var(--dark); font-family:var(--font-body); font-weight:700;
+    font-size:0.72rem; letter-spacing:0.04em; padding:4px 12px; border-radius:999px; margin:0 0 8px;
+  }
+  body.tm-page .poule-block{ border-left:5px solid var(--green); background:var(--white); }
+  body.tm-page .poule-block.demandes-block--attente{ border-left-color:#f08a24; }
+  body.tm-page .poule-block.demandes-block--refusee{ border-left-color:var(--c-rouge); }
+  body.tm-page .poule-block.sans-partenaire-block{ border-left-color:var(--slate); }
+  body.tm-page .poule-count{
+    background:#e3f5e8; color:var(--dark); padding:2px 10px; border-radius:999px; font-family:var(--font-body); font-weight:700; font-size:0.8rem;
+  }
+  body.tm-page .kpi{ background:var(--pale); border:1px solid var(--border); padding:10px 14px; }
+  body.tm-page .kpi strong{ font-size:1.55rem; color:var(--dark); }
 }
