@@ -1208,7 +1208,7 @@ function calculerLargeursAdaptees() {
     w.poule = 76;
     w.terrain = enCours ? 100 : 84;
     w.statut = 86;
-    w.set1 = w.set2 = w.set3 = 90;
+    w.set1 = w.set2 = w.set3 = 106;
     w.heure = 78;
     // Durée et boutons peuvent passer sur deux lignes : largeurs modérées
     w.duree = enCours ? 92 : 72;

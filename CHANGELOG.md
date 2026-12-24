@@ -1474,3 +1474,11 @@ Aucun script SQL à exécuter. Affichage PC (≥ 761 px) et saisie clavier ; le 
 - Saisie des scores : **Tab / Maj + Tab** passent à la case de score suivante / précédente (listes et boutons sautés) ; le tableau n'est plus reconstruit pendant une saisie non validée ou un enregistrement en cours (rafraîchissement de 20 s et rechargement différé inclus) ; après une reconstruction le curseur est replacé dans la même case, ou la suivante si le match a changé de place (`renderTout`, `capturerFocusScore`, `restaurerFocusScore`).
 - Testé en navigateur (base simulée, 1366 px) : 8 cases enchaînées avec Tab sur deux matchs, passage d'un match à l'autre, Maj + Tab, match qui passe « Terminé » en cours de saisie, rafraîchissement automatique pendant une saisie lente : le curseur est resté dans la bonne case, sans perte de valeur.
 - `documentation.html` 6.7 mise à jour. Version des fichiers : `?v=20261012u`.
+
+## Planning sur PC : cases de score un peu plus larges
+
+Aucun script SQL à exécuter. Affichage PC (≥ 761 px) uniquement ; le planning sur téléphone n'est pas modifié.
+
+**`css/style.css`, `js/planning.js`** : cases de score de 34 à 42 px et colonnes Set 1 / 2 / 3 de 90 à 106 px, pour que les scores à deux chiffres s'affichent sans être coupés ; petites flèches du champ numérique masquées sur PC (elles rognaient le chiffre). Les colonnes « texte » absorbent la différence.
+- Testé en navigateur (base simulée, 1366 px) : saisie de « 30 » entièrement visible, tableau sans défilement horizontal.
+- `documentation.html` 6.7 mise à jour. Version des fichiers : `?v=20261012v`.
