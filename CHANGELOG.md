@@ -1482,3 +1482,13 @@ Aucun script SQL à exécuter. Affichage PC (≥ 761 px) uniquement ; le plannin
 **`css/style.css`, `js/planning.js`** : cases de score de 34 à 42 px et colonnes Set 1 / 2 / 3 de 90 à 106 px, pour que les scores à deux chiffres s'affichent sans être coupés ; petites flèches du champ numérique masquées sur PC (elles rognaient le chiffre). Les colonnes « texte » absorbent la différence.
 - Testé en navigateur (base simulée, 1366 px) : saisie de « 30 » entièrement visible, tableau sans défilement horizontal.
 - `documentation.html` 6.7 mise à jour. Version des fichiers : `?v=20261012v`.
+
+## Affichage PC rapproché du mobile : bouton « Aa », mode nuit, cartes arrondies
+
+Aucun script SQL à exécuter. Le tableau du planning et les mises en page multi-colonnes du PC sont conservés.
+
+**`js/theme-init.js`, `js/theme-mobile.js`, `css/style.css`** :
+- Le bouton « Aa » (Jour / Nuit, taille du texte sur 5 niveaux, rétablir) est maintenant proposé **aussi sur PC**, en bas à droite de toutes les pages ; les réglages sont mémorisés par navigateur et partagés avec le téléphone.
+- Style « carte » du mobile repris sur PC : cartes arrondies à ombre légère, boutons et champs aux angles arrondis, pastilles et bandes de couleur sur les pages de la section Tournoi.
+- Testé en navigateur (1366 px) : bouton et panneau, passage en mode nuit, texte « Grande », page Planning en mode nuit (tableau conservé, saisie visible). Non testé : les 28 pages une à une, Safari / Firefox, texte « Maximale » sur le planning.
+- `documentation.html` 6.12 mise à jour. Version des fichiers : `?v=20261012w`.

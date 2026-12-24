@@ -78,15 +78,11 @@
   }
   function appliquerAffichage() {
     const html = document.documentElement;
-    if (mobile.matches) {
-      if (lireMemoire(CLE_SOMBRE) === '1') { if (!html.classList.contains('td-sombre')) sombreParNous = true; html.classList.add('td-sombre'); }
-      else if (sombreParNous) html.classList.remove('td-sombre');
-      const t = tailleMemorisee();
-      if (t) html.setAttribute('data-tm-taille', String(t)); else html.removeAttribute('data-tm-taille');
-    } else {
-      html.removeAttribute('data-tm-taille');
-      if (sombreParNous) { html.classList.remove('td-sombre'); sombreParNous = false; }
-    }
+    // Mode nuit et taille du texte : sur téléphone comme sur PC
+    if (lireMemoire(CLE_SOMBRE) === '1') { if (!html.classList.contains('td-sombre')) sombreParNous = true; html.classList.add('td-sombre'); }
+    else if (sombreParNous) html.classList.remove('td-sombre');
+    const t = tailleMemorisee();
+    if (t) html.setAttribute('data-tm-taille', String(t)); else html.removeAttribute('data-tm-taille');
     document.dispatchEvent(new CustomEvent('tbk-affichage'));
   }
   window.tbkAffichage = {
